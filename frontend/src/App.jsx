@@ -1,0 +1,1 @@
+export default function App(){return(<div style={{fontFamily:"Arial",padding:20}}><h1>💊 Smart Medicine Reminder</h1><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:16}}>{["Dashboard","Medicine List","Add Medicine","Settings"].map(x=><div key={x} style={{border:"1px solid #ccc",padding:16,borderRadius:10}}><h3>{x}</h3></div>)}</div></div>)}

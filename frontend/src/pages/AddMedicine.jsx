@@ -1,0 +1,1 @@
+export default function AddMedicine(){return <h2>Add Medicine</h2>;}
