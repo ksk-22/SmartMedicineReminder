@@ -68,6 +68,7 @@ function load(){
 }
 let data=load(), day=today(), filter='All doses', page='dashboard', current=today(), lastHour=new Date().getHours();
 function save(){
+  if(account.active()) return;
   try { localStorage.setItem(key,JSON.stringify(data)); }
   catch {temporary=true;}
   $('#storage').textContent=temporary?'Session only · storage unavailable':'Saved in this browser';
@@ -212,7 +213,7 @@ function modal(title,body,submit,handler){
   if(!dialog.open)dialog.showModal();
 }
 const problem=msg=>$('#error').textContent=msg;
-const finish=message=>{dialog.close();save();render();toast(message);};
+const finish=message=>{dialog.close();if(account.active())return account.commit(message);save();render();toast(message);};
 function medicineForm(m){
   const now=new Date(Date.now()+30*60000);
   const f=m||{name:'',dose:'',start:page==='dashboard'&&day>today()?day:iso(now),time:clock(now.getHours()*60+now.getMinutes()),type:'Tablet',repeat:'Daily',notes:'',color:'blue'};
@@ -226,7 +227,7 @@ function medicineForm(m){
     <label>Repeat<select name="repeat">${options(['Daily','Once'],f.repeat)}</select></label>
     <label>Notes (optional)<input name="notes" maxlength="95" placeholder="e.g. After breakfast" value="${esc(f.notes)}"></label>
     <fieldset><legend>Medicine color</legend><div class="swatches">${colors.map((c,i)=>`<label class="c${i}"><input type="radio" aria-label="${c}" name="color" value="${c}" ${c===f.color?'checked':''}><span></span></label>`).join('')}</div></fieldset>
-    <p class="hint">Use sample data only. Reminders work while this page is open.</p>`,m?'Save changes':'Add medicine',v=>{
+    <p class="hint">Use sample data only. In-app alerts require this page to stay open.</p>`,m?'Save changes':'Add medicine',v=>{
     for(const field of ['name','dose','notes'])v[field]=v[field].trim();
     if(!v.name||!v.dose)return problem('Enter a medicine name and dosage.');
     if(!m && v.repeat==='Once' && v.start<today())return problem('Choose today or a future date for a one-time reminder.');
@@ -289,8 +290,7 @@ function snooze(k){
 
 function profile(){
   modal('Profile settings',`<label>Display name<input name="name" maxlength="32" required value="${esc(data.name)}"></label>
-  <p class="hint">Your schedule and settings stay in this browser. Use fictional data for this portfolio demo.</p>
-  ${action('reset','Reset demo data','reset','textbtn danger')}`,'Save changes',v=>{
+  ${account.profileInfo()}`,'Save changes',v=>{
     if(!v.name.trim())return problem('Enter a display name.');
     data.name=v.name.trim().replace(/\s+/g,' ');
     finish('Profile updated');
@@ -301,7 +301,7 @@ function alerts(){
   const rows=schedule(today()).filter(r=>!data.logs[r.k]);
   const enabled=permitted()&&data.notifications;
   modal('Reminders',`<p>Keep this page open for in-app alerts. Browser notifications are optional and may be delayed in inactive tabs.</p>
-  <div class="alertlist">${rows.map(r=>`<div>${medIcon(r.med)}<strong>${esc(r.med.name)}</strong><span>${timeText(r.time)}</span></div>`).join('')||'No more doses today.'}</div>
+  ${account.emailPanel()}<div class="alertlist">${rows.map(r=>`<div>${medIcon(r.med)}<strong>${esc(r.med.name)}</strong><span>${timeText(r.time)}</span></div>`).join('')||'No more doses today.'}</div>
   <p class="hint">Browser notifications are ${enabled?'on':'off'}. Alerts hide medicine names on your lock screen.</p>
   <div class="choices">${action('notify',enabled?'Turn off notifications':'Enable notifications','bell','btn primary')}${action('test','Test reminder','','btn outline')}</div>`);
 }
@@ -351,6 +351,7 @@ document.addEventListener('click',e=>{
   closeMenu();
   if(!el||wasOpen)return;
   const {act,key:k}=el.dataset;
+  if(account.busy() && act!=="close")return toast("Saving your previous change…");
   const med=data.meds.find(m=>m.id===k);
   switch(act){
     case 'close':dialog.close();break;
@@ -391,6 +392,7 @@ document.addEventListener('click',e=>{
     case 'notify':toggleNotifications();break;
     case 'test':dialog.close();desktopAlert(true);toast('Test reminder · Your in-app alerts are working.');break;
     case 'dismiss':data.sent[k]=-1;save();renderNotices();break;
+    default:account.handle(act);
   }
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();opener?.focus();}});
@@ -398,8 +400,10 @@ document.addEventListener('focusin',e=>{if(!menu.hidden&&!menu.contains(e.target
 window.addEventListener('scroll',closeMenu);
 window.addEventListener('resize',closeMenu);
 window.addEventListener('hashchange',()=>{closeMenu();day=today();filter='All doses';render();window.scrollTo(0,0);});
-window.addEventListener('storage',e=>{if(e.key===key){data=load();dialog.close();closeMenu();render();}});
+window.addEventListener('storage',e=>{if(e.key===key && !account.active()){data=load();dialog.close();closeMenu();render();}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
 render();
 tick();
 setInterval(tick,5000);
+
+account.init();

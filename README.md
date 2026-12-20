@@ -1,45 +1,45 @@
-<img align="right" src="docs/bottle.svg" width="160" alt="">
+<img align="right" src="docs/bottle.svg" width="150" alt="">
 
 # Smart Medicine Reminder
 
-**SmartMeds** is a responsive web app for scheduling medicine reminders and tracking daily doses. The dashboard shows what’s due next, which doses you’ve taken, and what’s left for the day.
+**SmartMeds** helps users plan one-time and daily reminders, see the next scheduled dose, and keep a history of doses marked as taken or skipped.
 
-The demo opens with a fictional profile, four sample medicines, and two days of history. You can explore the full workflow without creating an account.
+[Open the live demo](https://ksk-22.github.io/SmartMedicineReminder/) · [Connect Firebase and email](SETUP.md)
 
-## Features
+The public demo works without an account. It starts with a fictional profile and four sample medicines. Account sync and scheduled email are optional integrations that require deployment.
 
-- **Daily dashboard** — See the next dose and its scheduled time. A progress ring shows how many doses you’ve marked as taken.
-- **Medicine schedules** — Create one-time or daily reminders with a dosage, start date, time, and optional notes. Choose a color and medicine form to help distinguish entries.
-- **Reminder alerts** — Receive in-app alerts, enable optional browser notifications, or snooze a reminder until later that day.
-- **Dose history** — Mark a dose as taken or skipped, filter the schedule by status, and undo an entry if you make a mistake.
+## What you can do
 
-## Try it in a minute
+- **Plan a schedule.** Add a medicine, dosage, form, reminder time, start date and notes. Color and shape help distinguish entries.
+- **Track progress.** Mark a dose as taken, skip it, snooze it until later that day, or undo a log. The dashboard recalculates daily progress after each change.
+- **Review history.** Browse dates and filter by dose status. Each log preserves the original details if a medicine changes later.
+- **Sync devices.** With Firebase configured, register by email, verify the address, sign in or reset a password. Verified users start with a separate, empty schedule.
+- **Receive reminders.** In-app and browser alerts run while the page is open. With the scheduled function deployed, verified users can opt into email reminders that run even after the tab closes.
 
-Select **Add medicine**, enter a fictional medicine, and set a one-time reminder for a minute from now. Keep the page open. When the alert appears, select **Mark as taken** and watch the progress ring update. Open **History** to see the new entry.
+## Try the demo
 
-To start over, select the profile initials and choose **Reset demo data**.
+Add a fictional medicine with a one-time reminder a minute ahead. Leave the page open, mark the dose as taken, then check **History**. Select the profile initials and **Reset demo data** to start over.
 
 ## How it works
 
-SmartMeds builds each day’s schedule from the medicine list and checks the device’s local clock every five seconds while the page is running. Snoozing changes only that day’s reminder. Each logged dose keeps a copy of the medicine details, so editing or deleting a medicine preserves earlier records.
-
-| Component | Implementation |
+| Component | Responsibility |
 | --- | --- |
-| Interface | [HTML](docs/index.html), [responsive CSS](docs/style.css), and SVG artwork |
-| Scheduling and history | [Vanilla JavaScript](docs/app.js) |
-| Storage | Browser `localStorage` for medicines, logs, and preferences |
-| Alerts | In-app messages and the browser Notifications API |
+| [Web app](docs/) | HTML, CSS and JavaScript served by GitHub Pages. Guest entries stay in local storage. |
+| [Account controls](docs/account.js) and [Firebase client](docs/cloud.js) | Firebase Authentication and live Firestore updates. Transactions reject stale edits from another device. |
+| [Firestore rules](firestore.rules) | Restrict each schedule to its verified owner. Clients cannot access delivery receipts. |
+| [Scheduled function](functions/index.js) | Checks opted-in schedules every minute in the saved time zone and sends generic email through Resend. |
+| [Reminder logic](functions/reminders.js) | Handles snoozes, logged doses, time-zone boundaries, retries and duplicate suppression. |
 
-> **Demo only.** Use fictional data. Reminders stop when the page closes and may be delayed in inactive tabs. Data stays in the current browser and is lost if you clear site data. Do not rely on this demo for medication decisions or time-critical alerts.
+Guest entries are never copied to a cloud account. Signing out restores the guest schedule on that device. The original [React starter](frontend/) is separate from the deployed app.
 
 ## Run locally
 
-The working app is in [`docs/`](docs/). It needs no build step, backend, or API keys. From the repository root, run the following command with Python 3.
+From the repository root, serve the static site with Python 3.
 
 ```sh
 python -m http.server 8000 --directory docs
 ```
 
-Open [http://localhost:8000](http://localhost:8000). To publish with GitHub Pages, select the `main` branch and `/docs` folder as the publishing source.
+Open [localhost:8000](http://localhost:8000). No build step is needed for guest mode. For cloud setup, tests, costs and deployment instructions, see [SETUP.md](SETUP.md).
 
-The [`frontend/`](frontend/) directory contains the original React and Vite starter. The standalone demo runs entirely from [`docs/`](docs/).
+> **Portfolio demo.** Use fictional data only. Timers, network access and email delivery can be delayed or interrupted. Do not rely on this project for real medication decisions or time-critical reminders.

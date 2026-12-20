@@ -208,3 +208,21 @@ fieldset,legend{padding:0;border:0}
  .hero .actions .btn{padding-inline:8px}.hero .actions{gap:6px}
  .row{grid-template-columns:minmax(0,1fr) auto 28px}
 }
+[hidden]{display:none!important}
+.accountlinks{display:flex;flex-wrap:wrap;gap:6px 20px}
+.emailpanel{display:grid;gap:10px;overflow-wrap:anywhere;background:#f2f6ff;border-radius:12px;padding:16px}
+button:disabled{opacity:.6;cursor:wait}
+#signin{white-space:nowrap}
+@media(min-width:741px) and (max-width:925px){
+ nav a{font-size:.86rem;padding:10px 8px}
+ nav svg,.account:has(#signin:not([hidden])) .divider{display:none}
+}
+@media(max-width:480px){
+ .account:has(#signin:not([hidden])){gap:7px}
+ .account:has(#signin:not([hidden])) :is(.divider,.profile svg){display:none}
+ #signin{font-size:.84rem}
+}
+@media(max-width:360px){
+ .topbar:has(#signin:not([hidden])) .brand{font-size:1.08rem}
+ .topbar:has(#signin:not([hidden])) .brand img{width:27px;margin-right:3px}
+}
