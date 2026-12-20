@@ -1,49 +1,45 @@
+<img align="right" src="docs/bottle.svg" width="160" alt="">
+
 # Smart Medicine Reminder
 
-**SmartMeds** is a browser-based portfolio demo. It starts with a fictional profile, four sample medicines, and two days of dose history. All interface code, fonts and artwork are included in [docs](docs/).
+**SmartMeds** is a responsive web app for scheduling medicine reminders and tracking daily doses. The dashboard shows what’s due next, which doses you’ve taken, and what’s left for the day.
 
-## Deploy with GitHub Pages
+The demo opens with a fictional profile, four sample medicines, and two days of history. You can explore the full workflow without creating an account.
 
-1. Open [Settings → Pages](https://github.com/ksk-22/SmartMedicineReminder/settings/pages).
-2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-3. Choose **main** and **/docs**, then click **Save**.
-4. When the deployment finishes, use **Visit site**. The default project address is [https://ksk-22.github.io/SmartMedicineReminder/](https://ksk-22.github.io/SmartMedicineReminder/).
+## Features
 
-The site uses relative asset paths and hash navigation. No build step, API keys or environment variables are required. For another static host, choose `docs` as the publish directory or upload its contents with `index.html` at the root.
+- **Daily dashboard** — See the next dose and its scheduled time. A progress ring shows how many doses you’ve marked as taken.
+- **Medicine schedules** — Create one-time or daily reminders with a dosage, start date, time, and optional notes. Choose a color and medicine form to help distinguish entries.
+- **Reminder alerts** — Receive in-app alerts, enable optional browser notifications, or snooze a reminder until later that day.
+- **Dose history** — Mark a dose as taken or skipped, filter the schedule by status, and undo an entry if you make a mistake.
+
+## Try it in a minute
+
+Select **Add medicine**, enter a fictional medicine, and set a one-time reminder for a minute from now. Keep the page open. When the alert appears, select **Mark as taken** and watch the progress ring update. Open **History** to see the new entry.
+
+To start over, select the profile initials and choose **Reset demo data**.
+
+## How it works
+
+SmartMeds builds each day’s schedule from the medicine list and checks the device’s local clock every five seconds while the page is running. Snoozing changes only that day’s reminder. Each logged dose keeps a copy of the medicine details, so editing or deleting a medicine preserves earlier records.
+
+| Component | Implementation |
+| --- | --- |
+| Interface | [HTML](docs/index.html), [responsive CSS](docs/style.css), and SVG artwork |
+| Scheduling and history | [Vanilla JavaScript](docs/app.js) |
+| Storage | Browser `localStorage` for medicines, logs, and preferences |
+| Alerts | In-app messages and the browser Notifications API |
+
+> **Demo only.** Use fictional data. Reminders stop when the page closes and may be delayed in inactive tabs. Data stays in the current browser and is lost if you clear site data. Do not rely on this demo for medication decisions or time-critical alerts.
 
 ## Run locally
 
-From the repository root, run the following command with Python 3.
+The working app is in [`docs/`](docs/). It needs no build step, backend, or API keys. From the repository root, run the following command with Python 3.
 
 ```sh
 python -m http.server 8000 --directory docs
 ```
 
-Open [localhost on port 8000](http://localhost:8000/). On Windows, use `py` if the Python launcher is installed instead of the `python` command.
+Open [http://localhost:8000](http://localhost:8000). To publish with GitHub Pages, select the `main` branch and `/docs` folder as the publishing source.
 
-## Try the demo
-
-- Select **Add medicine** to schedule a daily or one-time reminder. Set a time a minute ahead to see an in-app alert.
-- Use **Mark as taken** or open a dose’s menu and select **Skip dose**. Watch the counts and progress ring change.
-- Select **Snooze** to delay a reminder within the same day. Use the calendar and filters to explore your schedule.
-- In **My medicines**, edit a reminder or delete it. Existing logs stay in **History**, where you can undo an entry.
-- Open the bell to test alerts or request optional browser notifications. Select the profile initials and **Reset demo data** to restore the samples.
-
-## Scope and limitations
-
-Use fictional data only. This demo is unsuitable for real medication decisions or time-critical reminders. It uses the device’s local clock and saves data in browser local storage. Clearing site data removes your changes. Each browser and site origin has its own schedule.
-
-Keep the page open for reminders. Inactive tabs may delay timers. System notifications depend on browser support, permission and HTTPS or localhost. There is no background delivery service, email, account sync or Zoho Catalyst connection.
-
-## Project layout
-
-| Path | Purpose |
-| --- | --- |
-| [docs/index.html](docs/index.html) | Page structure and entry point |
-| [docs/app.js](docs/app.js) | Scheduling, history, local storage and notifications |
-| [docs/style.css](docs/style.css) | Responsive layout and medicine icons |
-| [docs/bottle.svg](docs/bottle.svg) and [docs/mark.svg](docs/mark.svg) | Dashboard artwork and logo |
-| [docs/OFL.txt](docs/OFL.txt) | License for the bundled DM Sans fonts |
-| [frontend](frontend/) | Original React and Vite scaffold, separate from the working demo |
-
-[GitHub Pages publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+The [`frontend/`](frontend/) directory contains the original React and Vite starter. The standalone demo runs entirely from [`docs/`](docs/).
