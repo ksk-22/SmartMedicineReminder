@@ -136,7 +136,8 @@ function overview(rows){
     </div>
   </section>
   <section class="progress panel">
-    <h2>Daily progress</h2>
+    ${ui.progressHeader()}
+    ${ui.weekly()?ui.chart(true):`
     <div class="summary">
       <div class="ring">
         <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="53" stroke="#e9effb"/>${pct?`<circle cx="60" cy="60" r="53" stroke="var(--blue)" stroke-linecap="round" pathLength="100" stroke-dasharray="${pct} 100" transform="rotate(-90 60 60)"/>`:''}</svg>
@@ -144,6 +145,7 @@ function overview(rows){
       </div>
       <div class="legend">${[['Taken',taken],['Remaining',pending],['Skipped',skipped]].map(([name,n])=>`<div><i></i>${name}<strong>${n}</strong></div>`).join('')}</div>
     </div>
+    `}
   </section></div>`;
 }
 function schedulePanel(){
@@ -157,6 +159,7 @@ function schedulePanel(){
   </div>
   <button class="btn outline" data-act="filter" aria-label="Filter doses">${icon('filter',17)}${filter}${icon('down',16)}</button>
   </div></div>
+  ${ui.calendar()}
   ${rows.map(r=>row(r)).join('')||empty(filter==='All doses'?'No doses scheduled for this day.':'No doses match this filter.')}
   </section>`;
 }
@@ -167,15 +170,15 @@ function historyPage(){
     if(!groups.has(l.day)) groups.set(l.day,[]);
     groups.get(l.day).push({...l,k});
   }
-  return [...groups].sort(([a],[b])=>b.localeCompare(a)).map(([d,items])=>`<section class="panel"><div class="panelhead"><h2>${d===today()?'Today':longDate(d)}</h2></div>${items.map(r=>row(r,'history')).join('')}</section>`).join('')||empty('Your dose history will appear here.');
+  return ui.chart()+([...groups].sort(([a],[b])=>b.localeCompare(a)).map(([d,items])=>`<section class="panel"><div class="panelhead"><h2>${d===today()?'Today':longDate(d)}</h2></div>${items.map(r=>row(r,'history')).join('')}</section>`).join('')||empty('Your dose history will appear here.'));
 }
 function render(){
   page=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'dashboard';
   $('nav').innerHTML=Object.entries(pages).map(([id,name])=>`<a href="#${id}" ${id===page?'aria-current="page"':''}>${icon(id)}${name}</a>`).join('');
-  $('.avatar').textContent=data.name.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  ui.drawAvatar();
   const hour=new Date().getHours(), greeting=hour<12?'morning':hour<17?'afternoon':'evening';
   const rows=schedule(today());
-  $('#alerts').classList.toggle('dot',rows.some(r=>r.status==='Next up'));
+
   const title=page==='dashboard'?`Good ${greeting}, ${esc(data.name.split(' ')[0])}!`:pages[page];
   const subtitle=page==='dashboard'?icon('calendar',17)+longDate(today()):page==='history'?'Review your taken and skipped doses by day.':'Manage your medicines and reminder times.';
   const meds=[...data.meds].sort((a,b)=>a.time.localeCompare(b.time));
@@ -290,19 +293,21 @@ function snooze(k){
 
 function profile(){
   modal('Profile settings',`<label>Display name<input name="name" maxlength="32" required value="${esc(data.name)}"></label>
+  ${ui.avatarForm()}
   ${account.profileInfo()}`,'Save changes',v=>{
     if(!v.name.trim())return problem('Enter a display name.');
     data.name=v.name.trim().replace(/\s+/g,' ');
+    ui.saveAvatar(v.face);
     finish('Profile updated');
   });
 }
 const permitted=()=> 'Notification' in window && Notification.permission==='granted';
 function alerts(){
-  const rows=schedule(today()).filter(r=>!data.logs[r.k]);
+  const rows=schedule(today());
   const enabled=permitted()&&data.notifications;
-  modal('Reminders',`<p>Keep this page open for in-app alerts. Browser notifications are optional and may be delayed in inactive tabs.</p>
-  ${account.emailPanel()}<div class="alertlist">${rows.map(r=>`<div>${medIcon(r.med)}<strong>${esc(r.med.name)}</strong><span>${timeText(r.time)}</span></div>`).join('')||'No more doses today.'}</div>
-  <p class="hint">Browser notifications are ${enabled?'on':'off'}. Alerts hide medicine names on your lock screen.</p>
+  modal('Notifications',`<div class="feedbody">${ui.center(rows)}</div>
+  ${account.emailPanel()}
+  <p class="hint">Browser alerts are ${enabled?'on':'off'}. Keep this page open for in-app and browser alerts.</p>
   <div class="choices">${action('notify',enabled?'Turn off notifications':'Enable notifications','bell','btn primary')}${action('test','Test reminder','','btn outline')}</div>`);
 }
 function desktopAlert(test=false){
@@ -324,8 +329,9 @@ async function toggleNotifications(){
   if(dialog.open)alerts();
 }
 function renderNotices(){
+  ui.updateBadge();
   $('#notices').innerHTML=schedule(today()).filter(r=>data.sent[r.k]===r.due && !data.logs[r.k]).map(r=>
-    `<div class="notice">${icon('bell')}<span>Reminder for <strong>${esc(r.med.name)}</strong> · ${timeText(r.time)}</span><button class="icon" data-act="dismiss" data-key="${r.k}" aria-label="Dismiss">${icon('close')}</button></div>`).join('');
+    `<div class="notice">${icon('bell')}<span>Reminder for <strong>${esc(r.med.name)}</strong> · ${timeText(r.time)}</span><button class="icon" data-act="dismiss" data-key="${esc(r.k)}" aria-label="Dismiss">${icon('close')}</button></div>`).join('');
 }
 function tick(){
   const now=Date.now(), hour=new Date(now).getHours();
@@ -340,7 +346,13 @@ function tick(){
     desktopAlert();
     changed=true;
   }
+  const minute=Math.floor(now/60000);
   if(changed){save();render();}
+  else if(tick.minute!==undefined && tick.minute!==minute && (ui.weekly() || page==='history')){
+    const chart = document.querySelector(page==='history'?'.chartpanel':'.compactchart');
+    if(chart && !chart.contains(document.activeElement)) chart.outerHTML=ui.chart(page!=='history');
+  }
+  tick.minute=minute;
 }
 $('#alerts').innerHTML=icon('bell',23);
 $('.profile').insertAdjacentHTML('beforeend',icon('down',17));
@@ -386,20 +398,20 @@ document.addEventListener('click',e=>{
     case 'profile':profile();break;
     case 'reset':
       modal('Reset demo data?','<p>This will replace all medicines, history and settings in this browser with fresh sample data.</p>','Reset demo',()=>{
-        data=samples();day=today();filter='All doses';location.hash='dashboard';finish('Sample data restored');
+        ui.saveAvatar('Initials');data=samples();day=today();filter='All doses';location.hash='dashboard';finish('Sample data restored');
       });break;
     case 'alerts':alerts();break;
     case 'notify':toggleNotifications();break;
     case 'test':dialog.close();desktopAlert(true);toast('Test reminder · Your in-app alerts are working.');break;
     case 'dismiss':data.sent[k]=-1;save();renderNotices();break;
-    default:account.handle(act);
+    default:if(!ui.handle(act,k))account.handle(act);
   }
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();opener?.focus();}});
 document.addEventListener('focusin',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!opener?.contains(e.target))closeMenu();});
 window.addEventListener('scroll',closeMenu);
 window.addEventListener('resize',closeMenu);
-window.addEventListener('hashchange',()=>{closeMenu();day=today();filter='All doses';render();window.scrollTo(0,0);});
+window.addEventListener('hashchange',()=>{closeMenu();day=today();filter='All doses';ui.navigate();});
 window.addEventListener('storage',e=>{if(e.key===key && !account.active()){data=load();dialog.close();closeMenu();render();}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
 render();

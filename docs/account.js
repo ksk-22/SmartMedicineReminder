@@ -197,5 +197,5 @@ const account = (() => {
       service=await ready;
     } catch { toast('Cloud connection unavailable. Guest demo is still available.'); }
   }
-  return {init, active, commit, handle, profileInfo, emailPanel, busy:()=>saving};
+  return {profileId:()=>active()?user.uid:"guest", init, active, commit, handle, profileInfo, emailPanel, busy:()=>saving};
 })();

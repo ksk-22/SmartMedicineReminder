@@ -6,19 +6,22 @@
 
 [Open the live demo](https://ksk-22.github.io/SmartMedicineReminder/) · [Connect Firebase and email](SETUP.md)
 
-The public demo works without an account. It starts with a fictional profile and four sample medicines. Account sync and scheduled email are optional integrations that require deployment.
+The public demo works without an account. It starts with a fictional profile and four sample medicines. Firebase is configured for account sync. Scheduled email is disabled on the public demo.
 
 ## What you can do
 
 - **Plan a schedule.** Add a medicine, dosage, form, reminder time, start date and notes. Color and shape help distinguish entries.
 - **Track progress.** Mark a dose as taken, skip it, snooze it until later that day, or undo a log. The dashboard recalculates daily progress after each change.
-- **Review history.** Browse dates and filter by dose status. Each log preserves the original details if a medicine changes later.
+- **Browse a week.** Pick a date in the calendar or move between weeks. A green dot means all doses were taken. A blue dot means there are scheduled doses left or skipped.
+- **Review adherence.** Select **Week** on the dashboard or compare seven-day periods in **History**. Select any bar to open that date. The percentage counts doses marked as taken divided by doses already due or logged, including skipped doses. Future unlogged doses are excluded. A dash means nothing was due or logged.
+- **Check notifications.** Open the bell for due reminders, upcoming doses and recent activity. Marking alerts as read leaves the dose log unchanged.
+- **Personalize the app.** Use the moon or sun to switch themes. Choose initials or an illustrated avatar under profile settings. Theme and avatar choices stay on this device. Animations respect the system’s reduced motion setting.
 - **Sync devices.** With Firebase configured, register by email, verify the address, sign in or reset a password. Verified users start with a separate, empty schedule.
 - **Receive reminders.** In-app and browser alerts run while the page is open. With the scheduled function deployed, verified users can opt into email reminders that run even after the tab closes.
 
 ## Try the demo
 
-Add a fictional medicine with a one-time reminder a minute ahead. Leave the page open, mark the dose as taken, then check **History**. Select the profile initials and **Reset demo data** to start over.
+Add a fictional medicine with a one-time reminder a minute ahead. Leave the page open, mark the dose as taken, then check **History**. Select the profile icon and **Reset demo data** to start over.
 
 ## How it works
 
@@ -41,5 +44,9 @@ python -m http.server 8000 --directory docs
 ```
 
 Open [localhost:8000](http://localhost:8000). No build step is needed for guest mode. For cloud setup, tests, costs and deployment instructions, see [SETUP.md](SETUP.md).
+
+## Interface tests
+
+With Playwright and its Chromium browser installed, run `node test/interface.cjs` from the repository root. This guest-mode test covers theme and avatar persistence, calendar navigation, adherence totals, notifications, reduced motion and responsive widths. It runs with a fixed clock and Firebase disabled.
 
 > **Portfolio demo.** Use fictional data only. Timers, network access and email delivery can be delayed or interrupted. Do not rely on this project for real medication decisions or time-critical reminders.
