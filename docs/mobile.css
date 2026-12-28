@@ -14,7 +14,7 @@ dialog .tool-line,.quick-commands{display:flex;flex-wrap:wrap;gap:8px}
 .quick-commands button{border-radius:6px;background:var(--wash);font-size:.86rem;color:var(--focus);min-height:34px;padding:6px 10px}
 .voice-input{display:flex;align-items:flex-end;gap:8px}
 .voice-input label{flex:1}
-.voice-input button{height:44px;width:46px;color:var(--focus)}
+.voice-input #mic{height:44px;width:46px;color:var(--focus)}
 .voice-input [aria-pressed=true]{background:var(--tint);outline:2px solid var(--blue)}
 .assistant-result:not(:empty),.family-card{background:var(--wash);padding:13px;border:1px solid var(--line);border-radius:9px;display:grid;gap:9px;line-height:1.45}
 .assistant-result button{justify-self:start}
@@ -37,10 +37,75 @@ dialog .tool-line,.quick-commands{display:flex;flex-wrap:wrap;gap:8px}
   header{height:calc(var(--top) + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
   #sidebar{top:calc(var(--top) + env(safe-area-inset-top));padding-bottom:calc(18px + env(safe-area-inset-bottom))}
   dialog{max-height:90dvh}
-  dialog .btn,.card-actions .btn{min-height:42px}
-  .card-actions .btn:only-child{min-width:95px}
-  .card-actions .btn:last-child:not(:only-child){width:42px}
+  dialog .btn{min-height:42px}
   .dose-card .icon{width:34px;height:36px}
   input,textarea,select{font-size:16px}
   .family-card .btn{flex:1 1 90px}
+}
+
+/* A dedicated assistant and family view. The native dialog handles focus and Escape. */
+dialog:is(.assistant-screen,.family-screen){
+  width:min(100vw,470px);height:100dvh;max-height:100dvh;max-width:100vw;
+  border:0;border-radius:22px 0 0 22px;margin:0 0 0 auto;padding:0;
+  scroll-padding-block:76px 120px;
+}
+dialog:is(.assistant-screen,.family-screen) form{min-height:100%;align-content:start;padding:0 24px 24px;gap:18px}
+dialog:is(.assistant-screen,.family-screen) .dialoghead{
+  position:sticky;top:0;z-index:2;background:var(--paper);margin-inline:-24px;
+  padding:calc(16px + env(safe-area-inset-top)) 24px 16px;border-bottom:1px solid var(--line)
+}
+dialog:is(.assistant-screen,.family-screen) .dialoghead h2{font-size:1.15rem}
+dialog.assistant-screen form{padding-bottom:0}
+.assistant-intro,.family-intro{display:grid;justify-items:center;text-align:center;gap:6px;padding:8px 0}
+.assistant-intro>span,.family-intro>span{display:grid;place-items:center;background:var(--tint);color:var(--focus);width:56px;height:56px;border-radius:20px;margin-bottom:7px}
+dialog h3{margin:0;font-size:1.06rem;letter-spacing:-.025em}
+.assistant-intro h3,.family-intro h3{font-size:1.45rem;letter-spacing:-.04em}
+.assistant-intro p,.family-intro p{font-size:.94rem}
+dialog .quick-commands{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quick-commands button{justify-content:flex-start;text-align:left;background:var(--paper);border:1px solid var(--line);min-height:46px;border-radius:12px;padding:8px 12px;color:var(--ink);font-size:.91rem;gap:9px}
+.quick-commands svg{color:var(--blue)}
+.quick-commands button:hover{background:var(--tint);border-color:var(--blue)}
+.scan-card,.family-card{padding:18px;border-radius:16px;border:none;background:var(--wash);display:grid;gap:9px}
+.scan-card .tool-line{margin-top:5px}
+dialog .privacy-note{font-size:.81rem;line-height:1.45}
+.assistant-screen #scan-area #draft{width:100%;margin-top:8px}
+.assistant-screen .assistant-result:not(:empty){background:var(--tint);color:var(--ink);border:0;border-radius:14px}
+.assistant-screen .composer{
+  background:var(--paper);padding:12px 0 calc(19px + env(safe-area-inset-bottom));
+  display:grid;gap:10px;border-top:1px solid var(--line);position:sticky;bottom:0;align-self:end
+}
+.assistant-screen .composer{width:100%;margin-top:auto}
+.assistant-screen form{display:flex;flex-direction:column;align-items:stretch}
+.voice-input{gap:7px}
+.voice-input input{margin:0;min-width:0;border-radius:12px;flex:1}
+.voice-input .btn{width:44px;padding:0}
+.voice-output{color:var(--sub);font-size:.88rem}
+.voice-output input{width:17px;height:17px}
+.family-card b{overflow-wrap:anywhere}
+.family-card small{font-size:.88rem}
+.event-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0 0}
+.event-line time{font-size:.84rem;color:var(--sub)}
+.family-card .tool-line{margin-top:5px}
+.family-card p{background:var(--paper);padding:12px;border-radius:10px;font-size:.92rem}
+.family-card .tag{white-space:normal}
+.family-screen .family-feed{gap:14px}
+@media(max-width:620px){
+  dialog:is(.assistant-screen,.family-screen){border-radius:0}
+  dialog:is(.assistant-screen,.family-screen) form{padding-inline:17px;gap:14px}
+  dialog:is(.assistant-screen,.family-screen) .dialoghead{margin-inline:-17px;padding-inline:17px}
+  .quick-commands button{font-size:.84rem;padding:8px;gap:7px}
+  .voice-input input{font-size:16px;padding-inline:9px}
+  #mobile-tabs{box-shadow:0 -4px 16px #15324c04}
+  #mobile-tabs [data-shortcut=assistant] svg{color:var(--blue)}
+  #mobile-tabs>*{min-height:54px}
+  .scan-card,.family-card{padding:15px}
+}
+@media(prefers-reduced-motion:no-preference){
+  dialog:is(.assistant-screen,.family-screen)[open]{animation:slide-in .2s ease-out}
+  @keyframes slide-in{from{opacity:.5;transform:translateX(36px)}}
+  .trend-days b{transform-origin:bottom;animation:grow .24s ease-out}
+  @media(max-width:800px){
+    .nav-open #sidebar{animation:open-menu .18s ease-out}
+    @keyframes open-menu{from{opacity:0;transform:translateX(-20px)}}
+  }
 }

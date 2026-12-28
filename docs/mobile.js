@@ -46,7 +46,6 @@ const deviceApp=(()=>{
     bar.setAttribute('role','navigation');
     bar.setAttribute('aria-label','Mobile shortcuts');
     const items=[['dashboard','Home'],['medicines','Medicines'],['assistant','Assistant'],['family','Family'],['analytics','Analytics']];
-    shapes.family='<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M15 5a3.5 3.5 0 0 1 0 7m2 2a6 6 0 0 1 5 6"/>';
     shapes.install='<path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"/>';
     bar.innerHTML=items.map(([key,title])=>{
       const body=icon(key,21)+'<span>'+title+'</span>';
@@ -68,6 +67,9 @@ const deviceApp=(()=>{
     };
     tool('open-family','Family','family',()=>family.open());
     if(hosted&&!installed())tool('install-app','Install app','install',install);
+    const assistant=side.querySelector('[data-tool=assistant],[data-act=ask]');
+    const familyButton=$('#open-family');
+    if(assistant)side.prepend(assistant,familyButton);
     const offline=document.createElement('div');
     offline.id='offline';offline.setAttribute('role','status');
     offline.textContent='Offline · Cloud changes and family updates require a connection.';

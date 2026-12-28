@@ -92,12 +92,14 @@ const ui = (() => {
     const end = shift(today(), compact?0:-weeksBack*7);
     const {days,total}=weekReport.weekly(end);
     const taken=days.reduce((n,d)=>n+d.taken,0);
+    const skipped=days.reduce((n,d)=>n+d.skipped,0);
+    const unlogged=total-taken-skipped;
     const summary=total?`<b>${Math.round(taken*100/total)}%</b> · ${taken} of ${total} taken`:'No doses due';
     const bars=days.map(d=>{
-      const label=longDate(d.date)+', '+(d.total?d.taken+' of '+d.total+' taken':'No doses due');
+      const label=longDate(d.date)+', '+(d.total?d.taken+' taken, '+d.skipped+' skipped, '+(d.total-d.taken-d.skipped)+' unlogged':'No doses due');
       return `<button class="bar" data-act="chart-day" data-key="${d.date}" title="${label}" aria-label="${label}">
         <span>${d.total?d.taken+'/'+d.total:'–'}</span>
-        <i><em style="height:${d.total?Math.round(100*d.taken/d.total):0}%"></em></i>
+        <i class="${d.total?'has-logs':''}"><em style="height:${d.total?100*d.taken/d.total:0}%"></em>${!compact&&d.skipped?`<em class="skip-fill" style="height:${100*d.skipped/d.total}%"></em>`:''}</i>
         <span>${weekday(d.date)}</span></button>`;
     }).join('');
     const range=shortDate(days[0].date)+' – '+shortDate(end)+(end.slice(0,4)!==today().slice(0,4)?', '+end.slice(0,4):'');
@@ -109,6 +111,7 @@ const ui = (() => {
       <button class="datebtn" data-act="chart-now" ${weeksBack===0?'disabled':''}>Last 7 days</button>
       <button class="icon" data-act="chart-next" aria-label="Later week" ${weeksBack===0?'disabled':''}>${icon('right',18)}</button>
       </div></div>
+      <div class="chart-legend"><span>${taken} taken</span><span>${skipped} skipped</span><span>${unlogged} unlogged</span></div>
       ${chartBody}
       <div class="week-foot"><p>Includes doses already due or logged. Select a bar to view that day’s schedule.</p>
       ${weekReport.button(end)}</div></section>`;

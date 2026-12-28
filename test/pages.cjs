@@ -23,7 +23,7 @@ async function run(){
     assert.match(download.suggestedFilename(),/\.png$/);
     await page.keyboard.press('Escape');
     await page.click('[data-tool=assistant]');
-    await page.fill('dialog input','what is due?');
+    await page.fill('dialog input[name=message]','what is due?');
     await page.click('dialog [type=submit]');
     assert.match(await page.innerText('.demo-answer'),/pending today/);
     await page.getByText('Weekly report',{exact:true}).last().click();

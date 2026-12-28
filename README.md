@@ -23,9 +23,11 @@ The phone navigation bar puts Home, Medicines, Assistant, Family and Analytics w
 
 ## Dashboard
 
-Use the navigation toggle next to the logo to collapse the sidebar or open it on a phone. Select **Doses taken**, **Pending doses** or **Skipped doses** to filter today’s schedule. Select the same filter again to see all doses. On small screens the next pending dose comes first.
+The next reminder appears first. Its dial shows the scheduled time, including any snooze. Use **Mark taken**, **Snooze** or the three-dot menu. The schedule below keeps doses in time order. Tap a logged status to review or undo it. On phones, use the plus button to add medicine.
 
-Each scheduled medicine has a time, dosage, status and available actions. Select **Mark taken** to log a dose, use the alarm icon to snooze, or open the three-dot menu for other actions. Use **View details** to review or undo a log. **Analytics** shows weekly adherence and the experimental skip estimate.
+Select **Taken**, **Pending** or **Skipped** in Daily progress to filter today's schedule. Select the same filter again to clear it. Pick a calendar date or tap a bar in **Last 7 days** to inspect another day. **Analytics** separates skipped doses from unlogged doses and lists recent activity.
+
+On mobile, **Assistant** and **Family** open full screen. On desktop they open alongside the dashboard. Use the navigation toggle to expand or collapse the sidebar.
 
 ## Share the demo
 

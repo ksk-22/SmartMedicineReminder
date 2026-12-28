@@ -57,6 +57,13 @@ const family=(()=>{
     }
     seen=current;
   }
+  function eventLine(event){
+    const label=states[event.state];
+    const type=['taken','due','due','skipped','unlogged'][event.state];
+    const glyph=['taken','clock','clock','skip','history'][event.state];
+    const time=stamp(event).slice(label.length+3);
+    return `<div class="event-line"><span class="tag ${type}">${icon(glyph,14)}${label}</span><time>${esc(time)}</time></div>`;
+  }
   function row(link){
     const who=esc(link.mine?link.target||link.recipient:link.sender);
     const active=Boolean(link.since);
@@ -65,7 +72,7 @@ const family=(()=>{
     const events=visible(link);
     return `<section class="family-card" data-link="${esc(link.id)}"><b>${who}</b>
       <small>${active?(link.mine?'You share':'Shared with you'):'Invitation pending'} · ${esc(permissions)}</small>
-      ${!link.mine && active && link.alerts ? events.slice(0,12).map(e=>'<div>'+esc(stamp(e))+'</div>').join('')||'<small>No updates in the last 24 hours.</small>':''}
+      ${!link.mine && active && link.alerts ? events.slice(0,12).map(eventLine).join('')||'<small>No updates in the last 24 hours.</small>':''}
       ${!link.mine&&active&&link.reports?`<p>${esc(link.summary||'Waiting for the first weekly summary.')}</p>`:''}
       ${!link.mine&&link.updatedAt?`<small>Last synced ${esc(new Date(link.updatedAt).toLocaleString())}</small>`:''}
       <div class="tool-line">
@@ -74,7 +81,21 @@ const family=(()=>{
       ${button('remove',link.mine?(active?'Revoke access':'Cancel invite'):(active?'Leave':'Decline'))}
       </div></section>`;
   }
+  function preview(){
+    const incoming=links.filter(l=>!l.mine);
+    const linked=links.filter(l=>l.since).length;
+    const invites=incoming.filter(l=>!l.since).length;
+    const latest=incoming.flatMap(visible).sort((a,b)=>b.at-a.at)[0];
+    const detail=!adapter?'Invite someone to follow your dose updates.':
+      fault?'Updates unavailable. Check your connection.':!connected?'Connecting…':
+      invites?invites+' pending invitation'+(invites===1?'':'s'):
+      latest?stamp(latest):linked?linked+' active connection'+(linked===1?'':'s'):
+      links.length?'Awaiting acceptance':'No family members linked.';
+    return `<button data-act="family"><i>${icon('family',23)}</i><span><b>Family</b><small>${esc(detail)}</small></span>${icon('right',19)}</button>`;
+  }
   function redraw(){
+    const summary=$('.family-overview');
+    if(summary && !summary.contains(document.activeElement))summary.innerHTML=preview();
     const box=$('#family-list');
     if(!box||!dialog.open)return;
     $('#invite-member').disabled=!connected || fault;
@@ -86,7 +107,7 @@ const family=(()=>{
     const mine=links.filter(l=>l.mine), others=links.filter(l=>!l.mine);
     box.innerHTML=(others.length?'<h3>Shared with me</h3>'+others.map(row).join(''):'')+
       (mine.length?'<h3>My family</h3>'+mine.map(row).join(''):'')||
-      (connected?'No invitations or linked members yet.':'Connecting…');
+      (connected?'Invite a family member to start sharing. You can change their access at any time.':'Connecting…');
     box.onclick=e=>{
       const btn=e.target.closest('[data-member]');
       if(!btn)return;
@@ -101,9 +122,10 @@ const family=(()=>{
   function open(){
     badge(false);
     if(!adapter){
-      modal('Family',`<p>Sign in to invite a family member or caregiver. Only the account holder can grant access, and the recipient must accept.</p>
-        <p class="hint">Try the sample activity below. No one is connected to this guest schedule.</p>
-        <div class="family-card"><b>Guest preview</b>${visible({alerts:true,since:1,events:snapshot({alerts:true,since:1}).events}).slice(0,4).map(e=>'<small>'+esc(stamp(e))+'</small>').join('')||'<small>No activity in the last 24 hours.</small>'}
+      modal('Family',`<section class="family-intro"><span>${icon('family',29)}</span><h3>Keep family in the loop</h3>
+        <p>Choose who sees dose updates or weekly totals. They’ll need to accept your invitation.</p></section>
+        <p class="hint">This preview uses the guest schedule. Sign in to invite someone.</p>
+        <div class="family-card"><b>Guest preview</b>${visible({alerts:true,since:1,events:snapshot({alerts:true,since:1}).events}).slice(0,4).map(eventLine).join('')||'<small>No activity in the last 24 hours.</small>'}
         <small>${esc(weekReport.weekly().title)}</small></div>
         ${$('#signin').hidden?'':action('login','Sign in','','btn primary')}`);
       return;
@@ -144,6 +166,7 @@ const family=(()=>{
   function bind(next){
     generation++;cancelWatch?.();cancelWatch=null;
     adapter=next;links=[];seen.clear();badge(false);fault=false;connected=false;
+    redraw();
     if(!adapter)return;
     const token=generation;
     cancelWatch=adapter.watch(records=>{
@@ -157,6 +180,6 @@ const family=(()=>{
       links=[];fault=true;connected=false;redraw();
     },snapshot);
   }
-  setInterval(()=>{if(adapter&&connected){detect();if($('#family-list')&&!$('#family-list').contains(document.activeElement))redraw();}},30000);
-  return {open,bind,snapshot};
+  setInterval(()=>{if(adapter&&connected){detect();if(!dialog.open||!$('#family-list')||!$('#family-list').contains(document.activeElement))redraw();}},30000);
+  return {open,bind,snapshot,preview};
 })();

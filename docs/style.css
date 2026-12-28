@@ -22,7 +22,7 @@ a{text-decoration:none;color:inherit}
 svg{flex:none;vertical-align:middle}
 :focus-visible{outline:3px solid #50b6ca;outline-offset:3px}
 [hidden]{display:none!important}
-h1,h2,.notice,.description,.card-title strong,.logline b{overflow-wrap:anywhere}
+h1,h2,.notice,.description,.logline b{overflow-wrap:anywhere}
 h1{font-size:1.8rem;letter-spacing:-.04em;line-height:1.25}
 h2{font-size:1.16rem;letter-spacing:-.025em;line-height:1.35}
 small,.hint,.subtitle{color:var(--sub)}
@@ -62,18 +62,9 @@ body:not(.nav-open) #sidebar :is(span,small){display:none}
 .welcome{padding:30px 0 22px}
 .subtitle{margin-top:6px;font-size:.93rem}
 .add{min-height:40px;padding-inline:17px}
-.panel,.dose-card,.weekstrip{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 1px 2px #25394504}
+.panel,.weekstrip{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 1px 2px #25394504}
 main>.panel+.panel{margin-top:18px}
-.stats,.cards,.lower{display:grid;gap:16px}
-.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
-.stat{justify-content:space-between;text-align:left;padding:18px 21px;align-items:flex-start;font-size:.93rem;color:var(--sub)}
-.stat strong{display:block;font-size:1.65rem;line-height:1.1;letter-spacing:-.04em;color:var(--ink);margin-bottom:7px}
-.stat i{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;color:var(--success);background:var(--ok)}
-.stat:nth-child(2) i{background:var(--amber);color:var(--warn)}
-.stat:last-child i{background:#eeeafa;color:#6951a0}
-.stat:hover,.stat[aria-pressed=true]{border-color:var(--blue)}
-.stat[aria-pressed=true]{background:var(--tint)}
-.schedule{margin:25px 0;scroll-margin-top:calc(var(--top) + 12px)}
+.schedule{scroll-margin-top:calc(var(--top) + 12px)}
 .panelhead{padding:17px 19px}
 .schedule>.panelhead{padding:0 0 14px}
 .controls{gap:10px}
@@ -91,31 +82,18 @@ main>.panel+.panel{margin-top:18px}
 .daycell[aria-pressed=true]{background:var(--tint);color:var(--focus);box-shadow:none}
 .daycell[aria-pressed=true] strong{color:inherit}
 .daycell[aria-pressed=true] .planned{background:var(--blue)}
-.cards{grid-template-columns:repeat(4,minmax(0,1fr))}
-.dose-card{display:flex;flex-direction:column;min-width:0;padding:16px}
-.card-title,.identity,.dose-time,.line-status,.tag,.card-actions,.logline,.time{display:flex;align-items:center}
-.card-title{justify-content:space-between;gap:3px}
-.card-title .icon{width:25px;height:30px}
+.identity,.dose-time,.line-status,.tag,.logline,.time{display:flex;align-items:center}
 .identity{gap:10px;justify-content:flex-start;text-align:left;min-width:0}
 .identity strong{font-size:1.01rem;letter-spacing:-.025em}
 .identity:hover strong{color:var(--blue)}
 .dose-time{gap:6px;margin:15px 0 7px;font-size:.95rem;font-weight:bold;font-variant-numeric:tabular-nums}
-.dose-time svg{color:var(--sub)}
-.prescription{font-size:.88rem;color:var(--sub);margin-bottom:16px;overflow-wrap:anywhere}
-.line-status{margin:auto 0 14px;gap:8px}
-.line-status:before,.line-status:after{content:'';border-top:1px dashed var(--line);flex:1}
 .tag{font-size:.8rem;gap:5px;line-height:1.3;padding:3px 8px;background:var(--wash);color:var(--sub);border-radius:16px;width:max-content}
 .tag svg{width:13px;height:13px}
 .taken{background:var(--ok);color:var(--success)}
 .next{background:var(--tint);color:var(--focus)}
 .skipped,.due{background:var(--amber);color:var(--warn)}
-.priority{border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
-.card-actions{gap:7px}
-.card-actions .btn{padding:7px 9px;min-height:35px;font-size:.86rem}
-.card-actions .btn:first-child{flex:1}
-.lower{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
 .lower>.panel,.analysis-panel{padding:19px 21px;margin:0}
-.activity-head a,.logline,.breakdown,.ring{font-size:.88rem;color:var(--sub)}
+.activity-head a,.logline,.ring{font-size:.88rem;color:var(--sub)}
 .activity-head a{color:var(--focus)}
 .logline{gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .activity-head{margin-bottom:6px}
@@ -123,11 +101,6 @@ main>.panel+.panel{margin-top:18px}
 .logline b{flex:1;color:var(--ink)}
 .logline small{font-size:.84rem}
 .activity .hint{margin-top:18px}
-.ring{margin:24px 0 10px}
-.ring strong{font-size:1.9rem;letter-spacing:-.05em;color:var(--ink);margin-right:7px}
-.track{background:var(--wash);height:8px;border-radius:4px;overflow:hidden}
-.track i{background:var(--accent);height:100%;display:block;border-radius:inherit}
-.breakdown{display:flex;justify-content:space-between;margin-top:16px;gap:5px}
 .analysis-panel{display:grid;gap:14px;line-height:1.55}
 #analysis-result{white-space:pre-line;overflow-wrap:anywhere}
 #analysis-tools{display:flex;flex-wrap:wrap;gap:10px}
@@ -259,25 +232,14 @@ dialog:has(.feedbody) .choices .btn{flex:1;padding-inline:12px}
 @media(max-width:1180px){
   .workspace.nav-open{--rail:184px}
   header .brand{min-width:150px}
-  .stats,.cards,.lower{gap:12px}
-  .dose-card{padding:12px}
-  .card-title .identity{gap:7px}
-  .lower>.panel{padding:16px}
 }
 @media(max-width:1100px){
-  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .dose-card{padding:16px}
-  .stat{padding:15px}
-  .stat i{width:30px;height:30px}
   .weekstrip{gap:3px;padding:5px}
   .daycell{gap:4px}
-  .lower{grid-template-columns:repeat(2,minmax(0,1fr))}
   .logline{gap:6px}
 }
 @media(max-width:940px){
-  .lower{grid-template-columns:1fr}
   .panel>.row{grid-template-columns:minmax(0,1fr) 21% 20% 32px}
-  .stat{font-size:.88rem;padding:13px}
 }
 @media(max-width:800px){
   :root{--top:58px}
@@ -301,12 +263,6 @@ dialog:has(.feedbody) .choices .btn{flex:1;padding-inline:12px}
   h2{font-size:1.06rem}
   .add{font-size:.85rem;min-height:36px;padding:8px 11px}
   .subtitle{font-size:.84rem;margin-top:4px}
-  .stats{gap:7px}
-  .stat{font-size:.8rem;padding:12px 10px;position:relative}
-  .stat i{position:absolute;right:9px;top:10px;width:24px;height:24px;border-radius:5px}
-  .stat i svg{width:15px}
-  .stat strong{font-size:1.36rem;margin-bottom:8px}
-  .schedule{margin:21px 0 15px}
   .panelhead{flex-wrap:wrap;padding:14px}
   .controls{width:100%;justify-content:space-between}
   .dates,.controls .btn{font-size:.82rem}
@@ -314,15 +270,6 @@ dialog:has(.feedbody) .choices .btn{flex:1;padding-inline:12px}
   .weekstrip .icon{width:20px}
   .daycell{flex-direction:column;font-size:.76rem;gap:2px;padding:5px 0}
   .daycell strong{font-size:.97rem}
-  .cards{gap:10px;grid-template-columns:1fr}
-  .dose-card{display:grid;grid-template-columns:1fr auto;grid-template-areas:"title title" "time time" "info info" "status action";align-items:center;padding:13px 15px;gap:5px 0}
-  .priority{order:-1}
-  .card-title{grid-area:title}
-  .dose-time{grid-area:time;margin:1px 0 0 40px;font-size:.9rem}
-  .prescription{grid-area:info;margin:0 0 5px 40px}
-  .line-status{grid-area:status;margin:0}
-  .line-status:before,.line-status:after{display:none}
-  .card-actions{grid-area:action}
   .panel>.row{grid-template-columns:minmax(0,1fr) auto 30px;grid-template-rows:auto auto;gap:5px;margin:0 12px;padding:13px 0}
   .panel>.row .identity{grid-column:1;grid-row:1}
   .time{grid-row:2;grid-column:1;margin-left:43px;font-size:.82rem;gap:5px}
@@ -351,13 +298,10 @@ dialog:has(.feedbody) .choices .btn{flex:1;padding-inline:12px}
   .welcome:has(.add) h1{font-size:1.28rem}
   .welcome:has(.add)>div{max-width:calc(100% - 124px)}
   .add{padding:7px;font-size:.8rem;gap:4px}
-  .dose-card{padding:12px}
   .fields{grid-template-columns:1fr}
   .swatches{gap:10px}
-  .stat{font-size:.76rem}
 }
 @media(max-width:380px){
-  .stat{padding:11px 6px;font-size:.72rem}
   .dates .icon{width:24px}
   .datebtn{font-size:.8rem;padding:5px}
   .datebtn svg,.controls .btn svg:first-child,.tag svg{display:none}
@@ -365,13 +309,10 @@ dialog:has(.feedbody) .choices .btn{flex:1;padding-inline:12px}
   header{gap:2px}
   .account .icon{width:27px}
   .workspace:has(#signin:not([hidden])) .brand img{display:none}
-  .dose-card{padding:10px}
-  .card-actions .btn{font-size:.81rem}
   .controls{gap:4px}
   .controls .btn{gap:3px;padding-inline:5px}
   .logline{display:grid;grid-template-columns:1fr auto}
   .logline .tag{grid-row:1/3;grid-column:2}
-  .breakdown{font-size:.79rem}
 }
 
 /* Weekly analysis preview and device sharing */
@@ -394,3 +335,270 @@ dialog:has(.feedbody) .choices .btn{flex:1;padding-inline:12px}
   .share-options .btn{font-size:.85rem;padding-inline:9px}
   #week-message{min-height:11em}
 }
+
+/* Dashboard and shared controls */
+:root{
+  --canvas:#f4f7f8;--ink:#162e38;--sub:#58707a;--line:#e0e8ea;--wash:#f2f6f7;--tint:#e1f5f1;
+  --blue:#006e6b;--accent:#007772;--focus:#006964;--dark:#004d4a;
+  --radius:18px;--track-taken:#099488;--track-pending:#b1d7e9;--track-skipped:#ed9862;
+  --banner:#cef2ec;--banner-text:#103e40;--banner-sub:#2b6160;--banner-art:#a8e7d980;
+}
+:root[data-theme=dark]{
+  --canvas:#0c191e;--paper:#14272d;--wash:#1e343a;--sub:#adc4ca;--ink:#edf9fa;--line:#2c434a;
+  --tint:#15423f;--track-taken:#44cdbb;--track-pending:#436e85;--track-skipped:#f6ae81;
+  --banner:#123f41;--banner-text:#effffe;--banner-sub:#b3e7e2;--banner-art:#25717450;
+}
+h1{font-size:1.95rem;letter-spacing:-.048em}
+h2{font-size:1.18rem}
+.subtitle{margin-top:5px}
+.welcome{padding:27px 0 23px}
+.btn,.dates,.datebtn,.icon,.item{border-radius:11px}
+.primary{border-color:transparent;box-shadow:0 2px 4px #004c4a12}
+.primary:hover{background:#005e5a}
+.outline{box-shadow:none}
+.btn{min-height:41px}
+.btn.add{padding-inline:17px;min-height:44px}
+.medicon{width:44px;height:44px;border-radius:14px}
+.medicon i{scale:.93}
+.panel{box-shadow:0 2px 4px #12374703;border-color:color-mix(in srgb,var(--line) 80%,transparent)}
+#sidebar a,#sidebar button{border-radius:11px;gap:13px;min-height:44px}
+#sidebar svg{stroke-width:1.75;width:20px;height:20px}
+#sidebar a[aria-current]{background:var(--tint);color:var(--focus)}
+#sidebar a[aria-current] svg{stroke-width:2.25}
+#sidebar #utilities{padding-top:19px;margin:19px 0}
+#sidebar #utilities [data-tool=share]{margin-top:14px}
+#sidebar .sidebar-bottom small{font-size:.8rem}
+header .brand{font-size:1.5rem}
+#section-name{color:var(--sub);font-weight:400}
+#toggle{border:1px solid var(--line)}
+#signin{border:1px solid var(--line);padding:8px 14px;border-radius:10px}
+#signin:hover{background:var(--tint)}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(315px,1fr);gap:22px;align-items:start}
+.agenda,.lower{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;min-width:0}
+.spotlight{display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;
+  border-radius:22px;min-height:224px;padding:25px 29px;color:var(--banner-text);
+  background:linear-gradient(112deg,color-mix(in srgb,var(--banner) 60%,var(--paper)),var(--banner) 72%)}
+.spot-copy{width:69%;overflow-wrap:anywhere}
+.next-label{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:.93rem;font-weight:700;color:var(--banner-sub)}
+.next-label span{opacity:.65}
+.spotlight h2{font-size:2.05rem;line-height:1.14;letter-spacing:-.045em;margin:13px 0 5px}
+.spotlight p{font-size:1rem;color:var(--banner-sub);line-height:1.45}
+.spotlight.clear a{margin-top:18px}
+.spot-actions{display:flex;gap:9px;align-items:center;margin-top:23px}
+.spot-actions .outline{background:var(--paper);border-color:transparent}
+.spot-actions .icon{color:var(--banner-text)}
+.dial-wrap{position:absolute;display:grid;place-items:center;right:6.5%;width:25%;max-width:178px;aspect-ratio:1;z-index:-1;color:var(--blue)}
+.dial-wrap:before,.dial-wrap:after{content:"";position:absolute;border-radius:50%;z-index:-1}
+.dial-wrap:before{inset:-18%;background:var(--banner-art);box-shadow:0 0 0 1px #ffffff80,0 0 0 42px #ffffff28,0 0 0 43px #ffffff69,0 0 0 84px #ffffff20}
+.dial-wrap:after{width:80%;height:14%;bottom:-3%;background:#056d6850;filter:blur(10px)}
+.dial{width:100%;filter:drop-shadow(2px 10px 9px #15696221)}
+.schedule{margin:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);padding:20px 23px 5px;min-width:0}
+.schedule>.panelhead{gap:8px;flex-wrap:wrap;padding-bottom:17px}
+.controls{gap:7px}
+.controls .btn{padding-inline:9px;gap:5px}
+.controls .datebtn{font-size:.87rem;white-space:nowrap;padding-inline:4px}
+.weekstrip{border:0;background:var(--wash);padding:6px;gap:4px;margin-bottom:6px;border-radius:14px;box-shadow:none}
+.daycell{display:flex;flex-direction:column;font-size:.79rem;gap:3px;padding:7px 0;border-radius:11px}
+.daycell strong{font-size:1.09rem}
+.daycell[aria-pressed=true]{background:var(--accent);color:white}
+.daycell[aria-pressed=true] :is(.planned,.done){background:white}
+.daycell:not([aria-pressed=true]):hover{background:var(--paper)}
+.cards{display:block}
+.dose-card{display:flex;align-items:center;flex-direction:row;gap:10px;padding:15px 0;background:none;box-shadow:none;border:none;border-radius:0}
+.dose-card+.dose-card{border-top:1px solid var(--line)}
+.dose-time{display:grid;gap:3px;margin:0;width:79px;flex:none;font-size:.89rem}
+.dose-time small{font-weight:400}
+.dose-card .identity{flex:1;gap:12px}
+.description strong{font-size:1.025rem}
+.description small{font-size:.86rem;line-height:1.35}
+.tag{padding:5px 9px;font-size:.8rem;gap:4px;font-weight:700}
+.line-status{margin:0;justify-content:flex-end;gap:6px;color:var(--sub);min-height:38px}
+button.line-status:hover .tag{box-shadow:0 0 0 1px currentColor}
+.confirm-dose{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;color:var(--focus);flex:none}
+.next-row .confirm-dose,.confirm-dose:hover{background:var(--accent);border-color:transparent;color:white}
+.dose-card>.icon{width:29px}
+.lower>.panel{padding:20px 21px}
+.lower .progress{display:grid;align-content:space-between;min-height:224px;gap:12px}
+.segment{padding:3px;box-shadow:none}
+.segment button{font-size:.79rem;padding:5px 10px}
+.daily{display:flex;align-items:center;justify-content:center;gap:25px}
+.ring{position:relative;display:grid;place-items:center;margin:0;width:98px;height:98px}
+.ring svg{width:100%;transform:rotate(-90deg)}
+.ring strong{font-size:1.45rem;position:absolute;color:var(--ink);letter-spacing:-.04em}
+.daily b{font-size:1.56rem;display:block;letter-spacing:-.04em}
+.daily span{display:block;color:var(--sub);font-size:.89rem}
+.stats{display:flex;gap:4px;align-items:stretch}
+.stat{font-size:.82rem;align-items:center;justify-content:center;gap:4px;border-radius:7px;padding:6px 0;flex:1;color:var(--sub)}
+.stat strong{display:inline;margin:0;font-size:.93rem;letter-spacing:0}
+.stat:before{content:"";width:8px;height:8px;border-radius:3px;background:var(--track-taken);margin-right:2px}
+.stat:nth-child(2):before{background:var(--track-pending)}
+.stat:last-child:before{background:var(--track-skipped)}
+.stat:hover,.stat[aria-pressed=true]{background:var(--tint);color:var(--blue)}
+.activity-head a{display:flex;align-items:center;font-weight:700}
+.trend-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:17px 0}
+.trend-days button{flex-direction:column;font-size:.76rem;color:var(--sub);gap:7px;border-radius:8px;padding:4px 0}
+.trend-days button:hover{color:var(--blue);background:var(--wash)}
+.trend-days i{display:flex;align-items:end;width:52%;height:92px;background:var(--wash);overflow:hidden;border-radius:6px}
+.trend-days b{display:block;width:100%;border-radius:6px;background:var(--track-taken)}
+.trend .share-week{width:100%;font-size:.88rem}
+.lower .family-overview{padding:0}
+.family-overview button{padding:19px 20px;text-align:left;justify-content:flex-start;width:100%;gap:13px;border-radius:inherit}
+.family-overview button:hover{background:var(--wash)}
+.family-overview i{width:43px;height:43px;display:grid;place-items:center;flex:none;background:var(--tint);color:var(--blue);border-radius:50%}
+.family-overview span{flex:1}
+.family-overview b{font-size:1.05rem}
+.family-overview small{display:block;font-size:.85rem;line-height:1.45;margin-top:4px}
+#menu,dialog{border-radius:17px}
+dialog .dialoghead h2{font-size:1.35rem}
+dialog .dialoghead .icon{background:var(--wash);border-radius:50%}
+dialog .formactions{margin-top:2px}
+#week-preview,.weekly-png{border-radius:14px}
+.chartpanel .bar i{border-radius:10px;background:var(--wash)}
+.chartpanel .bar em{border-radius:10px;background:var(--track-taken)}
+.panel>.row{padding:18px 0}
+.panel>.row .identity{gap:14px}
+@media(min-width:1181px){
+  .workspace.nav-open{--rail:225px}
+  header .brand{min-width:187px}
+  #sidebar{padding:25px 16px 20px}
+}
+@media(min-width:801px) and (max-width:1120px){
+  .dashboard-grid{grid-template-columns:1fr}
+  .lower{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+  .progress{grid-column:1;grid-row:1}
+  .family-overview{grid-column:1;grid-row:2}
+  .trend{grid-column:2;grid-row:1/3}
+  .trend-days i{height:143px}
+  .lower:not(:has(.trend)) .family-overview{grid-column:2;grid-row:1}
+}
+@media(max-width:1220px){
+  .dashboard-grid{gap:16px}
+  .dose-card{gap:7px}
+  .dose-time{width:68px}
+  .schedule{padding:18px 16px 5px}
+  .lower>.panel:not(.family-overview){padding:18px 15px}
+}
+@media(max-width:800px){
+  .dashboard-grid{grid-template-columns:1fr}
+  .lower,.agenda{gap:16px}
+  #toggle{border:none}
+  #signin{padding:6px 8px}
+  .spotlight{min-height:200px}
+  .dial-wrap{max-width:145px}
+  .progress .daily{gap:24px}
+  .daycell{gap:3px}
+  .dose-card>.icon{height:40px}
+}
+@media(max-width:620px){
+  header .brand{font-size:1.22rem;gap:6px}
+  .welcome{align-items:center;flex-wrap:nowrap;padding:20px 0 17px}
+  .welcome:has(.add)>div{max-width:calc(100% - 56px)}
+  .welcome:has(.add) h1{font-size:1.56rem}
+  .welcome .btn.add{flex:none;padding:0;width:44px;height:44px;font-size:0;gap:0;border-radius:14px}
+  .btn.add svg{width:23px;height:23px}
+  .spotlight{padding:19px 18px;min-height:0;border-radius:18px}
+  .spotlight h2{font-size:1.7rem;margin-top:11px}
+  .spotlight p{font-size:.9rem}
+  .next-label{font-size:.85rem;gap:5px}
+  .spot-copy{width:100%}
+  .spot-copy>:is(h2,p,.next-label){max-width:66%}
+  .dial-wrap{top:17px;right:5.6%;width:26%;max-width:110px}
+  .dial-wrap:before{box-shadow:0 0 0 1px #ffffff70,0 0 0 23px #ffffff2b,0 0 0 24px #ffffff60}
+  .dial-wrap:after{filter:blur(6px)}
+  .spot-actions{margin-top:19px;gap:8px}
+  .spot-actions .btn{flex:1;min-height:44px;font-size:.9rem;padding:8px}
+  .spot-actions .icon{background:#ffffff61;color:#154e50;border-radius:12px;width:40px;min-height:44px}
+  .schedule{padding:16px 13px 3px}
+  .schedule>.panelhead{display:grid;grid-template-columns:1fr auto;padding:0 0 11px;gap:8px}
+  .schedule .controls{display:contents}
+  .controls .dates{background:none;border:0;padding:0}
+  .controls .datebtn{font-size:.9rem;gap:5px}
+  .controls .btn{justify-self:end;min-height:34px;padding:6px 9px;font-size:.81rem}
+  .schedule .panelhead h2{font-size:1.08rem}
+  .weekstrip{margin-bottom:4px;gap:1px;padding:5px 0;border-radius:12px}
+  .daycell{font-size:.74rem;gap:2px;padding:6px 0;border-radius:10px}
+  .daycell strong{font-size:1rem}
+  .dose-card{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-rows:auto auto;gap:4px 5px;padding:13px 0}
+  .dose-card .identity{grid-area:1/1/2/2;gap:10px;align-items:flex-start}
+  .dose-card .description{gap:3px}
+  .dose-card .dose-time{grid-area:2/1/3/2;width:auto;margin:0 0 0 48px;font-weight:400;font-size:.8rem;color:var(--sub)}
+  .medicon{width:38px;height:38px;border-radius:12px}
+  .description strong{font-size:.98rem}
+  .description small{font-size:.8rem}
+  .dose-card .line-status{grid-area:1/2/3/3;gap:1px}
+  .dose-card button.line-status{grid-column:2/4}
+  .dose-card .tag{padding:5px 7px;font-size:.75rem}
+  .dose-card .tag svg{display:none}
+  .dose-card .confirm-dose{grid-area:1/3/3/4;width:34px;height:34px}
+  .dose-card>.icon{grid-area:1/4/3/5;width:26px}
+  .panel>.row .identity{gap:9px}
+  .panel>.row .time{margin-left:47px}
+  .lower .progress{min-height:0}
+  dialog:not(.assistant-screen){margin:auto auto 0;width:100%;max-width:100%;border-radius:23px 23px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  dialog:not(.assistant-screen) form{padding:21px 18px}
+  dialog .formactions .btn{flex:1}
+}
+@media(max-width:420px){
+  .dose-card:has(.confirm-dose) .line-status{grid-area:2/2/3/3;justify-self:end;min-height:0}
+  .dose-card:has(.confirm-dose) .identity{grid-column:1/3}
+  .dose-card:has(.confirm-dose) .tag{background:transparent;padding:0}
+  .dose-card .description small{line-height:1.3}
+  .controls .btn{padding-inline:6px}
+}
+@media(max-width:355px){
+  .spot-actions .btn{font-size:.83rem;gap:4px;padding-inline:4px}
+  .spotlight{padding-inline:13px}
+  .spot-actions{gap:5px}
+  .next-label{font-size:.77rem;letter-spacing:-.02em}
+  .weekstrip .daycell{font-size:.68rem}
+  .controls .btn svg{display:none}
+  .schedule .panelhead h2{font-size:.96rem}
+  .stat{font-size:.73rem}
+  .stat:before{width:6px;height:6px}
+  #signin{padding-inline:5px}
+}
+.analysis-details{margin-top:19px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.analysis-details .panel{padding:22px}
+.analysis-details .analysis-panel{align-content:start}
+.chart-legend{display:flex;gap:12px 22px;flex-wrap:wrap;color:var(--sub);font-size:.88rem;margin:2px 0 20px}
+.chart-legend span{display:flex;align-items:center;gap:6px}
+.chart-legend span:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--track-taken)}
+.chart-legend span:nth-child(2):before{background:var(--track-skipped)}
+.chart-legend span:last-child:before,.chartpanel .bar i.has-logs{background:var(--track-pending)}
+.chartpanel .bar i{flex-direction:column-reverse;align-items:stretch;height:152px}
+.chartpanel .bar i em{border-radius:0}
+.chartpanel .bar .skip-fill{background:var(--track-skipped)}
+.chartpanel .bar span:first-child{margin-bottom:3px}
+.chartpanel .week-foot{border-top:1px solid var(--line);padding-top:17px}
+@media(max-width:1050px){
+  .analysis-details{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  .analysis-details .panel{padding:17px}
+  .chart-legend{font-size:.81rem;gap:8px 12px}
+  .chartpanel .bar i{width:69%;height:108px}
+  .chartpanel .panelhead{padding-inline:0}
+  .schedule .controls .dates .icon{display:none}
+  .schedule .panelhead{padding-bottom:7px}
+  .controls .dates .datebtn{padding-block:6px}
+  .weekstrip{grid-template-columns:25px repeat(7,minmax(0,1fr)) 25px}
+  .weekstrip .icon{width:25px;height:48px}
+  .spotlight.clear .dial-wrap svg{width:88%;height:auto}
+  .spotlight.clear a{max-width:68%;white-space:normal}
+}
+[data-theme=dark] .dial-wrap:before{box-shadow:0 0 0 1px #9ceade27,0 0 0 34px #8cfff509,0 0 0 35px #8cfff51a}
+[data-theme=dark] .spot-actions .icon{background:#ffffff12;color:var(--ink)}
+[data-theme=dark] #mobile-tabs button[data-shortcut=assistant]{color:var(--ink)}
+@media(max-width:620px){
+  .controls .dates{box-shadow:none}
+  .schedule .panelhead{grid-template-columns:1fr auto auto}
+  .schedule .panelhead .dates{grid-area:1/2/2/3}
+  .schedule .controls .dates .datebtn{font-size:0;width:34px;height:34px;gap:0;background:var(--wash);padding:0}
+  .schedule .controls .dates .datebtn svg{display:block}
+  .schedule .controls .btn{grid-column:3}
+  .schedule .panelhead{padding-bottom:13px}
+}
+
+.date-context{display:flex;align-items:center;gap:9px;padding:13px 17px;background:var(--banner);color:var(--banner-text);border-radius:15px;font-weight:700}
+.date-context .textbtn{margin-left:auto;flex:none;font-size:.87rem}
+@media(max-width:480px){.date-context{font-size:.85rem;padding:10px 13px}.date-context>svg{display:none}}

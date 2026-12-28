@@ -71,11 +71,16 @@ const reminderAssistant=(()=>{
     const mic='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v4"/></svg>';
     const camera='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 6h5l2-3h6l2 3h5v15H2Z"/><circle cx="12" cy="13" r="4"/></svg>';
     modal('Reminder assistant',`
-      <div class="quick-commands">${['Next dose','Weekly report','List medicines','Add a reminder','Edit medicine','Remove medicine'].map(t=>'<button type="button">'+t+'</button>').join('')}</div>
-      <div class="voice-input"><label>Message<input name="message" required autocomplete="off" maxlength="250" placeholder="Add Sample A at 8 AM"></label>
-        <button type="button" class="btn outline" id="mic" aria-label="Voice input" aria-pressed="false">${mic}</button></div>
-      <div class="tool-line"><button type="button" class="btn outline" id="photo">${camera}Camera</button>
-      <button type="button" class="btn outline" id="upload">Choose photo</button></div>
+      <div class="assistant-intro"><span>${icon('assistant',28)}</span>
+        <h3>How can I help?</h3>
+        <p>Ask about your schedule or set a reminder.</p></div>
+      <div class="quick-commands">${['Next dose','Weekly report','List medicines','Add a reminder','Edit medicine','Remove medicine'].map((t,i)=>'<button type="button">'+icon(['clock','report','medicines','plus','edit','trash'][i],17)+t+'</button>').join('')}</div>
+      <section class="scan-card">
+        <h3>Scan a label</h3>
+        <p class="hint">Use one printed English label. Check the details before you save.</p>
+        <div class="tool-line"><button type="button" class="btn primary" id="photo">${camera}Camera</button>
+        <button type="button" class="btn outline" id="upload">Choose photo</button></div>
+      </section>
       <input type="file" hidden id="picture" accept="image/jpeg,image/png,image/webp">
       <input type="file" hidden id="capture" accept="image/*" capture="environment">
       <div id="camera-area" hidden><video id="camera-view" playsinline muted autoplay></video>
@@ -83,10 +88,15 @@ const reminderAssistant=(()=>{
         <button type="button" class="btn outline" id="stop-photo">Cancel camera</button></div></div>
       <div id="scan-area" hidden><label>Check the text for one medicine<textarea rows="5" id="scan-text" maxlength="1500"></textarea></label>
         <button type="button" id="draft" class="btn outline">Review reminder</button></div>
-      <label class="voice-output"><input type="checkbox" id="spoken">Read replies aloud</label>
+      <p class="hint privacy-note">Use fictional data only. Photos stay on this device. Your browser may process speech online.</p>
       <div class="assistant-result demo-answer answer" role="status"></div>
-      <p class="hint">Use fictional data only. Scan one printed English label at a time. Photos are processed here. Voice features may use your device provider’s online services. Verify all details.</p>`,
-      'Ask',({message})=>answer(message));
+      <section class="composer">
+        <label class="voice-output"><input type="checkbox" id="spoken">Read replies aloud</label>
+        <div class="voice-input"><input name="message" aria-label="Message" required autocomplete="off" maxlength="250" placeholder="Add Sample A at 8 AM">
+          <button type="button" class="btn outline" id="mic" aria-label="Voice input" aria-pressed="false">${mic}</button>
+          <button type="submit" class="btn primary" aria-label="Ask" title="Ask">${icon('right',21)}</button>
+        </div>
+      </section>`,null,({message})=>answer(message));
     const box=$('.assistant-result'), input=$('dialog [name=message]'), spoken=$('#spoken'), listen=$('#mic');
     const video=$('#camera-view'), scan=$('#scan-text'), panel=$('#scan-area');
     const live=()=>dialog.open && box.isConnected;
@@ -113,6 +123,9 @@ const reminderAssistant=(()=>{
     function say(text){
       if(!live())return;
       box.textContent=text;
+      requestAnimationFrame(()=>{
+        if(live() && panel.hidden)dialog.scrollTop=dialog.scrollHeight;
+      });
       if(spoken.checked&&window.speechSynthesis){
         speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(text));
       }
@@ -210,10 +223,11 @@ const reminderAssistant=(()=>{
         const text=await Promise.race([readLabel(canvas),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Timeout')),45000);})]);
         if(!live()||generation!==token)return;
         panel.hidden=false;scan.value=text;
+        panel.scrollIntoView({block:'center'});
         say(text?'Correct any scan errors, then review one reminder.':'No clear text detected. Type the instructions or take another photo.');
       }catch{
         if(live()&&generation===token){
-          panel.hidden=false;scan.value='';
+          panel.hidden=false;scan.value='';panel.scrollIntoView({block:'center'});
           say('Unable to read this photo. Check your connection, use a clear JPG or PNG under 12 MB, or enter the text.');
         }
       }finally{clearTimeout(timeout);bitmap?.close();if(token===generation)stopCamera();}
@@ -225,7 +239,7 @@ const reminderAssistant=(()=>{
       try{
         const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
         if(!live()||generation!==token){media.getTracks().forEach(t=>t.stop());return;}
-        stream=media;video.srcObject=media;video.parentElement.hidden=false;
+        stream=media;video.srcObject=media;video.parentElement.hidden=false;video.parentElement.scrollIntoView({block:'center'});
         panel.hidden=true;box.textContent='Center a single fictional label in the frame.';
       }catch{if(live())say('Camera access unavailable. Use Choose photo or enter the details.');}
     };

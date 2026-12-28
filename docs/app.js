@@ -25,6 +25,7 @@ const shapes = {
   chart:'<path d="M4 20v-6m7 6V4m7 16V9" stroke-width="3"/>',
   github:'<path d="M9 21c-5 1.5-5-2-7-2.5m13 4v-4a3.5 3.5 0 0 0-1-2.7c3.4-.4 7-1.6 7-7.2A5.6 5.6 0 0 0 19.5 5a5 5 0 0 0-.2-3.5S18 1 15 3a13 13 0 0 0-6 0C6 1 4.7 1.5 4.7 1.5A5 5 0 0 0 4.5 5 5.6 5.6 0 0 0 3 8.6c0 5.6 3.6 6.8 7 7.2A3.5 3.5 0 0 0 9 18.5v4"/>'
 };
+shapes.family='<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M15 5a3.5 3.5 0 0 1 0 7m2 2a6 6 0 0 1 5 6"/>';
 const icon = (name,size=20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name]}</svg>`;
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const pad = n => String(n).padStart(2,'0');
@@ -136,31 +137,78 @@ function totals(rows) {
 
 function overview(rows) {
   const {taken,skipped,pending}=totals(rows);
-  return `<section class="stats" aria-label="Today's doses">${[
-    ['Taken',taken,'taken','Doses taken'],
-    ['Pending',pending,'clock','Pending doses'],
-    ['Skipped',skipped,'skip','Skipped doses']
-  ].map(([label,n,glyph,title])=>`<button class="panel stat" data-act="overview" data-key="${label}"
-    aria-pressed="${day===today() && filter===label}" title="Filter today's schedule">
-    <span><strong>${n}</strong>${title}</span><i>${icon(glyph,20)}</i></button>`).join('')}</section>`;
+  return `<section class="stats" aria-label="Filter today’s doses">${[
+    ['Taken',taken],['Pending',pending],['Skipped',skipped]
+  ].map(([title,n])=>`<button class="stat" data-act="overview" data-key="${title}"
+    aria-pressed="${day===today() && filter===title}" title="Filter today’s schedule">
+    <strong>${n}</strong><span>${title}</span></button>`).join('')}</section>`;
+}
+
+// The dial is a second representation of the scheduled reminder time.
+function dial(time) {
+  const [h,m]=time.split(':').map(Number);
+  const ticks=Array.from({length:12},(_,i)=>`<path d="M100 31v${i%3?5:9}" transform="rotate(${i*30} 100 100)"/>`).join('');
+  return `<svg class="dial" viewBox="0 0 200 200" aria-hidden="true" fill="none">
+    <defs>
+      <linearGradient id="ceramic" x1=".1" y1=".1" x2=".8" y2="1">
+        <stop stop-color="#f7fffe"/><stop offset=".48" stop-color="#e4f8f7"/><stop offset="1" stop-color="#a1dad4"/>
+      </linearGradient>
+      <linearGradient id="edge" x1="0" y1="0" x2=".9" y2=".85">
+        <stop stop-color="#9ce2d4"/><stop offset=".4" stop-color="#35b4a7"/><stop offset="1" stop-color="#00696e"/>
+      </linearGradient>
+      <linearGradient id="face" x1=".25" y1="0" x2=".6" y2=".9">
+        <stop stop-color="#dff5f2"/><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#f7fcfb"/>
+      </linearGradient>
+    </defs>
+    <circle cx="100" cy="106" r="92" fill="url(#edge)"/>
+    <circle cx="100" cy="100" r="92" fill="url(#ceramic)" stroke="#f5fffc" stroke-width="2"/>
+    <circle cx="100" cy="100" r="78" fill="url(#face)" stroke="#aadad3" stroke-width="2"/>
+    <g stroke="#578b8a" stroke-linecap="round" stroke-width="4">${ticks}</g>
+    <path d="M100 100V64" stroke="#12494d" stroke-width="10" stroke-linecap="round" transform="rotate(${h%12*30+m/2} 100 100)"/>
+    <path d="M100 100V47" stroke="#009688" stroke-width="7" stroke-linecap="round" transform="rotate(${m*6} 100 100)"/>
+    <circle cx="100" cy="100" r="8" fill="#ff9968" stroke="white" stroke-width="3"/>
+  </svg>`;
+}
+function spotlight(rows){
+  if(day!==today())return `<div class="date-context">${icon('calendar',19)}
+    <span>${longDate(day)}</span>${action('today','Back to today','reset','textbtn')}</div>`;
+  const r=rows.find(x=>x.status==='Next up');
+  if(!r){
+    const count=rows.length;
+    const title=count?'All doses logged':'No doses today';
+    const prompt=count?'See today’s entries and previous logs.':data.meds.length?'Check your upcoming schedule.':'Create your first reminder.';
+    return `<section class="spotlight clear"><div class="spot-copy"><h2>${title}</h2><p>${prompt}</p>
+      <a class="btn primary" href="#${count?'history':'medicines'}">${count?'View history':'My medicines'}${icon('right',16)}</a></div>
+      <div class="dial-wrap">${icon(count?'taken':'calendar',100)}</div></section>`;
+  }
+  const m=r.med;
+  return `<section class="spotlight priority" aria-label="Next reminder">
+    <div class="spot-copy">
+      <div class="next-label">${icon('bell',16)}${r.due<=Date.now()?'Due now':'Next dose'}<span>·</span>${timeText(r.time)}${data.snoozes[r.k]?' · Snoozed':''}</div>
+      <h2>${esc(m.name)}</h2>
+      <p>${esc(m.dose)}${m.notes?' · '+esc(m.notes):''}</p>
+      <div class="spot-actions">${action('take','Mark taken','check','btn primary',r.k)}
+        ${action('snooze','Snooze','snooze','btn outline',r.k)}
+        <button class="icon" aria-label="More actions for next dose" data-act="dose" data-key="${esc(r.k)}">${icon('more')}</button>
+      </div>
+    </div>
+    <div class="dial-wrap">${dial(r.time)}</div>
+  </section>`;
 }
 
 function doseCard(r) {
   const m=r.med, logged=Boolean(data.logs[r.k]), pending=!logged&&r.day<=today();
   const next=r.status==='Next up';
   const label=next && r.due<=Date.now()?'Due now':r.status;
-  return `<article class="row dose-card${next?' priority':''}">
-    <div class="card-title">
-      <button class="identity" data-act="dose" data-key="${esc(r.k)}">${medIcon(m)}<strong>${esc(m.name)}</strong></button>
-      <button class="icon" aria-label="Options for ${esc(m.name)}" data-act="dose" data-key="${esc(r.k)}">${icon('more',19)}</button>
-    </div>
-    <div class="dose-time">${icon('clock',15)}${timeText(r.time)}${data.snoozes[r.k]?' · Snoozed':''}</div>
-    <div class="prescription">${esc(m.dose)}${m.notes?' · '+esc(m.notes):''}</div>
-    <div class="line-status">${status(label)}</div>
-    <div class="card-actions">${pending?action('take','Mark taken','check',next?'btn primary':'btn outline',r.k):
-      action('details','View details','','btn outline',r.k)}
-      ${pending && r.day===today()?`<button class="btn outline" data-act="snooze" data-key="${esc(r.k)}" title="Snooze" aria-label="Snooze ${esc(m.name)}">${icon('snooze',17)}</button>`:''}
-    </div></article>`;
+  return `<article class="row dose-card${next?' next-row':''}">
+    <div class="dose-time">${timeText(r.time)}${data.snoozes[r.k]?'<small>Snoozed</small>':''}</div>
+    <button class="identity" data-act="dose" data-key="${esc(r.k)}">${medIcon(m)}
+      <span class="description"><strong>${esc(m.name)}</strong><small>${esc(m.dose)}${m.notes?' · '+esc(m.notes):''}</small></span></button>
+    ${pending?`<div class="line-status">${status(label)}</div>
+      <button class="confirm-dose" data-act="take" data-key="${esc(r.k)}" aria-label="Mark ${esc(m.name)} as taken" title="Mark taken">${icon('check',18)}</button>`:
+      `<button class="line-status" data-act="details" data-key="${esc(r.k)}" aria-label="View details for ${esc(m.name)}" title="View details">${status(label)}${icon('right',15)}</button>`}
+    <button class="icon" aria-label="Options for ${esc(m.name)}" data-act="dose" data-key="${esc(r.k)}">${icon('more',19)}</button>
+  </article>`;
 }
 
 function doseDetails(k) {
@@ -174,40 +222,61 @@ function doseDetails(k) {
     ${data.meds.some(item=>item.id===m.id)?action('edit','Edit medicine','edit','btn outline',m.id):''}`);
 }
 
-function progress(rows) {
+function trend(){
+  const week=weekReport.weekly();
+  return `<section class="panel trend">
+    <div class="activity-head"><h2>Last 7 days</h2><a href="#analytics">Analytics ${icon('right',15)}</a></div>
+    <div class="trend-days">${week.days.map(d=>{
+      const label=longDate(d.date)+', '+d.taken+' of '+d.total+' taken';
+      return `<button data-act="chart-day" data-key="${d.date}" aria-label="${label}" title="${label}">
+        <span>${d.total?Math.round(d.taken/d.total*100)+'%':'–'}</span>
+        <i><b style="height:${d.total?100*d.taken/d.total:0}%"></b></i>
+        ${dateFrom(d.date).toLocaleDateString('en-US',{weekday:'short'})}</button>`;
+    }).join('')}</div>
+    ${weekReport.button(today())}
+  </section>`;
+}
+function progress(rows){
   const {taken,skipped,pending,total}=totals(rows);
   const pct=total?Math.round(taken/total*100):0;
-  const recent=Object.values(data.logs).sort((a,b)=>b.at-a.at).slice(0,3);
-  return `<div class="lower">
+  const arc=(value,start,stroke)=>value?`<circle cx="50" cy="50" r="43" pathLength="100" stroke="${stroke}" stroke-dasharray="${100*value/total} 100" stroke-dashoffset="${-100*start/total}"/>`:'';
+  return `<aside class="lower">
     <section class="panel progress">
       ${ui.progressHeader()}
       ${ui.weekly()?ui.chart(true):`
-        <div class="ring"><strong>${pct}%</strong> ${taken} of ${total} doses taken</div>
-        <div class="track"><i style="width:${pct}%"></i></div>
-        <div class="breakdown"><span>${taken} taken</span><span>${pending} pending</span><span>${skipped} skipped</span></div>`}
+        <div class="daily">
+          <div class="ring"><svg viewBox="0 0 100 100" fill="none" stroke-width="11" aria-hidden="true">
+            <circle cx="50" cy="50" r="43" stroke="var(--wash)"/>
+            ${arc(taken,0,'var(--track-taken)')}${arc(pending,taken,'var(--track-pending)')}${arc(skipped,taken+pending,'var(--track-skipped)')}
+          </svg><strong>${total?pct+'%':'–'}</strong></div>
+          <div><b>${taken} of ${total}</b><span>doses taken today</span></div>
+        </div>`}
+      ${overview(rows)}
     </section>
-    <section class="panel activity"><div class="activity-head"><h2>Recent activity</h2><a href="#history">View all ${icon('right',15)}</a></div>
-      ${recent.map(l=>`<div class="logline"><b>${esc(l.med.name)}</b><small>${l.day===today()?'Today':dateFrom(l.day).toLocaleDateString('en-US',{month:'short',day:'numeric'})} · ${timeText(l.med.time)}</small>${status(l.status)}</div>`).join('')||'<p class="hint">Your first logged dose will appear here.</p>'}
-    </section>
-  </div>`;
+    ${ui.weekly()?'':trend()}
+    <section class="panel family-overview" aria-label="Family overview">${family.preview()}</section>
+  </aside>`;
 }
-
 function analyticsPage() {
-  return ui.chart()+`<section class="panel analysis-panel">
+  const recent=Object.values(data.logs).sort((a,b)=>b.at-a.at).slice(0,4);
+  return ui.chart()+`<div class="analysis-details"><section class="panel analysis-panel">
     <h2>Skip estimate</h2>
     <p class="hint">Based on the time of day and weekend patterns of your logged doses. Missing entries are excluded.</p>
     <div id="analysis-result" aria-live="polite"></div>
     <div id="analysis-tools"></div>
     <small>Experimental demo only. Do not use for medication decisions.</small>
-  </section>`;
+  </section><section class="panel activity">
+    <div class="activity-head"><h2>Recent activity</h2><a href="#history">All history ${icon('right',16)}</a></div>
+    ${recent.map(l=>`<div class="logline"><b>${esc(l.med.name)}</b><small>${new Date(l.at).toLocaleString('en-US',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</small>${status(l.status)}</div>`).join('')||'<p class="hint">Your first logged dose will appear here.</p>'}
+  </section></div>`;
 }
 function schedulePanel(){
   const rows=schedule(day).filter(r=>filter==='All doses'||r.status===filter||filter==='Pending'&&['Next up','Upcoming','Unlogged'].includes(r.status));
   return `<section class="schedule">
-  <div class="panelhead"><h2>${day===today()?'Today’s schedule':'Dose schedule'}</h2><div class="controls">
+  <div class="panelhead"><h2>${day===today()?'Today’s schedule':dateFrom(day).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</h2><div class="controls">
   <div class="dates">
     ${action('previous','', 'left','icon').replace('<button','<button aria-label="Previous day"')}
-    <button data-act="date" class="datebtn">${icon('calendar',17)}${day===today()?'Today':dateFrom(day).toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric'})}</button>
+    <button data-act="date" title="Choose date" aria-label="Choose date" class="datebtn">${icon('calendar',17)}${day===today()?'Today':dateFrom(day).toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric'})}</button>
     ${action('next','', 'right','icon').replace('<button','<button aria-label="Next day"')}
   </div>
   <button class="btn outline" data-act="filter" aria-label="Filter doses">${icon('filter',17)}${filter}${icon('down',16)}</button>
@@ -234,13 +303,16 @@ function render(){
   $('#section-name').textContent=pages[page];
   ui.drawAvatar();
   const rows=schedule(today());
-  const title=page==='dashboard'?`Welcome back, ${esc(data.name.trim().split(' ')[0])}`:pages[page];
+  const hour=new Date().getHours();
+  const title=page==='dashboard'?`Good ${hour<12?'morning':hour<17?'afternoon':'evening'}, ${esc(data.name.trim().split(' ')[0])}`:pages[page];
   const subtitle={dashboard:longDate(today()), history:'Review your taken and skipped doses by day.',
     medicines:'Manage your medicines and reminder times.', analytics:'Explore your weekly progress and logging patterns.'}[page];
   const meds=[...data.meds].sort((a,b)=>a.time.localeCompare(b.time));
   $('#main').innerHTML=`<div class="welcome"><div><h1>${title}</h1><div class="subtitle">${subtitle}</div></div>${action('add','Add medicine','plus','btn primary add')}</div>`+
-    (page==='dashboard'?overview(rows)+schedulePanel()+progress(rows):page==='analytics'?analyticsPage():page==='history'?historyPage():
+    (page==='dashboard'?`<div class="dashboard-grid"><div class="agenda">${spotlight(rows)}${schedulePanel()}</div>${progress(rows)}</div>`:page==='analytics'?analyticsPage():page==='history'?historyPage():
     `<section class="panel medicineList">${meds.map(m=>row({med:m,time:m.time},'medicines')).join('')||empty('Add a medicine to get started.')}</section>`);
+  $('.add').setAttribute('aria-label','Add medicine');
+  $('.add').title='Add medicine';
   if(page==='analytics')document.dispatchEvent(new Event('smartmeds:analytics'));
   renderNotices();
 }
@@ -263,6 +335,8 @@ function popup(el,html){
   menu.querySelector('button')?.focus({preventScroll:true});
 }
 function modal(title,body,submit,handler){
+  dialog.classList.toggle('assistant-screen',title==='Reminder assistant');
+  dialog.classList.toggle('family-screen',title==='Family');
   dialog.innerHTML=`<form><div class="dialoghead"><h2 id="heading">${title}</h2><button class="icon" type="button" data-act="close" aria-label="Close">${icon('close')}</button></div>
     ${body}<div id="error" role="alert"></div>
     ${submit?`<div class="formactions">${action('close','Cancel','','btn outline')}<button class="btn primary" type="submit">${submit}</button></div>`:''}</form>`;
@@ -415,9 +489,15 @@ function tick(){
     changed=true;
   }
   const minute=Math.floor(now/60000);
+  const featured=$('.spotlight [data-act=take]');
+  if(featured && tick.minute!==minute && byKey(featured.dataset.key)?.due<=now){
+    const label=$('.spotlight .next-label');
+    for(const n of label.childNodes)if(n.nodeType===3)n.textContent=n.textContent.replace('Next dose','Due now');
+  }
   if(changed){save();render();}
-  else if(tick.minute!==undefined && tick.minute!==minute && (ui.weekly() || page==='history' || page==='analytics')){
+  else if(tick.minute!==undefined && tick.minute!==minute && (page==='dashboard' || page==='history' || page==='analytics')){
     const chart = document.querySelector(page==='dashboard'?'.compactchart':'.chartpanel');
+    if($('.trend')&&!$('.trend').contains(document.activeElement))$('.trend').outerHTML=trend();
     if(chart && !chart.contains(document.activeElement)) chart.outerHTML=ui.chart(page==='dashboard');
   }
   tick.minute=minute;
@@ -456,8 +536,11 @@ document.addEventListener('click',e=>{
   if(account.busy() && act!=="close")return toast("Saving your previous change…");
   const med=data.meds.find(m=>m.id===k);
   switch(act){
+    case 'family':family.open();break;
     case 'overview':
-      filter=day===today()&&filter===k?'All doses':k;day=today();render();break;
+      filter=day===today()&&filter===k?'All doses':k;day=today();render();
+      if(mobile.matches) $('.schedule').scrollIntoView({block:'start'});
+      break;
     case 'details':doseDetails(k);break;
     case 'close':dialog.close();break;
     case 'add':medicineForm();break;
@@ -481,7 +564,7 @@ document.addEventListener('click',e=>{
       modal('View schedule',`<label>Date<input name="date" type="date" min="1900-01-01" max="9999-12-31" required value="${day}"></label>${action('today','Go to today','calendar','textbtn')}`,'View schedule',v=>{
         day=v.date;dialog.close();render();
       });break;
-    case 'today':day=today();dialog.close();render();break;
+    case 'today':day=today();filter='All doses';dialog.close();render();break;
     case 'filter':popup(el,['All doses','Pending','Taken','Skipped'].map(name=>action('choose',name,name===filter?'check':'','item',name)).join(''));break;
     case 'choose':filter=k;render();break;
     case 'profile':profile();break;
