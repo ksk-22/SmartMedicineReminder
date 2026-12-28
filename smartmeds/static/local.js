@@ -79,7 +79,8 @@ const account = (() => {
       modal('Weekly report', `
         <p>${esc(result.summary)}</p>
         <img class="plot" alt="Dose counts for the last seven days" src="/api/week.png">
-        <a class="textbtn" href="/api/week.png" download="SmartMeds-week.png">Download chart</a>
+        <div class="report-actions">${weekReport.button(today())}
+          <a class="textbtn" href="/api/week.png" download="SmartMeds-week.png">Download chart</a></div>
         <h3>Previous 56 days</h3>
         ${patterns?'<ul>'+patterns+'</ul>':'<p>No previous logs yet.</p>'}
         <h3>Next reminder</h3><p>${esc(result.estimate)}</p>
@@ -87,19 +88,10 @@ const account = (() => {
     } catch { toast('Report unavailable. Refresh and try again.'); }
   }
   function assistant() {
-    modal('Reminder assistant', `
-      <p class="hint">Local command matching for schedules only. Try “next dose”, “weekly report”, “add a reminder” or “list medicines”.</p>
-      <label>Message<input name="message" autocomplete="off" required maxlength="160" placeholder="What is due?"></label>
-      <div class="answer" role="status"></div>`, 'Ask', async ({message})=>{
-      const box = $('.answer');
-      box.textContent = 'Checking…';
-      try {
-        const result = await api('/api/ask', 'POST', {message});
-        box.textContent = result.text;
-        if (result.action === 'add') box.insertAdjacentHTML('beforeend',action('add','Open form','plus','textbtn'));
-        if (result.action === 'medicines') box.insertAdjacentHTML('beforeend',action('open-list','Open medicines','medicines','textbtn'));
-      } catch { box.textContent = 'Could not reach the server.'; }
-    });
+    reminderAssistant.open(async message=>{
+      const reply=await api('/api/ask','POST',{message});
+      return [reply.text, reply.action];
+    },report);
   }
   function handle(act) {
     if (act === 'report') report();
@@ -134,6 +126,23 @@ const account = (() => {
       sessionStorage.removeItem('smartmeds-conflict');
       toast('Newer changes loaded. Please repeat your last edit.');
     }
+    let apply, sequence=0;
+    family.bind({
+      local:true,
+      watch(receive,fail){
+        apply=async(verb,payload)=>{
+          const version=++sequence;
+          const result=await api('/api/family',verb?'POST':'GET',verb?{verb,...payload}:undefined);
+          if(result.uid!==boot.uid){location.reload();return;}
+          if(version===sequence)receive(result.links);
+        };
+        const refresh=()=>apply().catch(fail);
+        refresh();
+        const timer=setInterval(refresh,10000);
+        return ()=>clearInterval(timer);
+      },
+      change:(verb,payload)=>apply(verb,payload)
+    });
     poll();
     setInterval(poll, 10000);
     window.addEventListener('pageshow', e=>{if(e.persisted) location.reload();});

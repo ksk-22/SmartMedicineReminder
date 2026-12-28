@@ -6,7 +6,7 @@ import {
   sendPasswordResetEmail, browserSessionPersistence, setPersistence
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {
-  getFirestore, doc, onSnapshot, runTransaction
+  getFirestore, doc, onSnapshot, runTransaction, collection, query, where, addDoc, deleteDoc, updateDoc
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
 export async function connect(config, changed) {
@@ -17,6 +17,7 @@ export async function connect(config, changed) {
   const record = uid => doc(db, 'schedules', uid);
   onAuthStateChanged(auth, changed);
   return {
+    family: user=>familyService(db,user),
     register: (email, password) => createUserWithEmailAndPassword(auth, email, password),
     login: (email, password) => signInWithEmailAndPassword(auth, email, password),
     reset: email => sendPasswordResetEmail(auth, email),
@@ -48,4 +49,54 @@ export async function connect(config, changed) {
       });
     }
   };
+}
+
+// Each accepted relationship has its own aggregate feed. Never grant access to schedules.
+function familyService(db,user){
+  const uid=user.uid, email=user.email;
+  const collectionRef=collection(db,'familyLinks');
+  const ref=id=>doc(collectionRef,id);
+  let refresh=()=>{};
+  function watch(receive,fail,snapshot){
+    const buckets=[[],[],[]];
+    const inflight=new Set();
+    let stopped=false;
+    const stops=['owner','target','member'].map((field,i)=>
+      onSnapshot(query(collectionRef,where(field,'==',i===1?email:uid)),{includeMetadataChanges:true},result=>{
+        if(stopped||result.metadata.hasPendingWrites||result.metadata.fromCache)return;
+        buckets[i]=result.docs.map(d=>({...d.data(),id:d.id,mine:i===0}));
+        receive(buckets.flat());
+        refresh();
+      },()=>{if(!stopped)fail();}));
+    refresh=()=>{
+      if(stopped||account.busy()||!account.active()||account.profileId()!==uid)return;
+      for(const link of buckets[0]){
+        if(!link.since||inflight.has(link.id))continue;
+        const next=snapshot(link);
+        if(link.summary===next.summary && link.events.length===next.events.length &&
+          next.events.every((e,i)=>link.events[i].at===e.at&&link.events[i].state===e.state))continue;
+        inflight.add(link.id);
+        runTransaction(db,async tx=>{
+          const d=(await tx.get(ref(link.id))).data();
+          if(stopped||!d||d.since!==link.since||d.alerts!==link.alerts||d.reports!==link.reports)return;
+          tx.update(ref(link.id),{...next,updatedAt:Date.now()});
+        }).catch(()=>{if(!stopped)fail();}).finally(()=>inflight.delete(link.id));
+      }
+    };
+    const timer=setInterval(refresh,30000);
+    document.addEventListener('smartmeds:saved',refresh);
+    return ()=>{stopped=true;stops.forEach(stop=>stop());clearInterval(timer);document.removeEventListener('smartmeds:saved',refresh);};
+  }
+  async function change(verb,{id,target,alerts,reports}){
+    if(verb==='invite'){
+      if(!target||target===email.toLowerCase())throw Error('Invalid recipient');
+      return addDoc(collectionRef,{owner:uid,sender:email,target,member:'',recipient:'',
+        since:0,alerts,reports,events:[],summary:'',updatedAt:0});
+    }
+    if(verb==='remove')return deleteDoc(ref(id));
+    if(verb==='accept')return updateDoc(ref(id),{target:'',member:uid,recipient:email,since:Date.now()});
+    if(verb==='permissions')return updateDoc(ref(id),{alerts,reports,events:[],summary:'',updatedAt:0});
+    throw Error('Unknown request');
+  }
+  return {watch,change};
 }

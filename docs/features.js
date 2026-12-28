@@ -89,27 +89,20 @@ const ui = (() => {
   }
 
   function chart(compact=false) {
-    const now = Date.now();
     const end = shift(today(), compact?0:-weeksBack*7);
-    const days=Array.from({length:7},(_,i)=>{
-      const date = shift(end,i-6);
-      const due = schedule(date).filter(r=>r.due<=now || data.logs[r.k]);
-      const taken = due.filter(r=>r.status==='Taken').length;
-      return {date,taken,total:due.length,percent:due.length?Math.round(taken*100/due.length):null};
-    });
-    const total=days.reduce((n,d)=>n+d.total,0);
+    const {days,total}=weekReport.weekly(end);
     const taken=days.reduce((n,d)=>n+d.taken,0);
     const summary=total?`<b>${Math.round(taken*100/total)}%</b> · ${taken} of ${total} taken`:'No doses due';
     const bars=days.map(d=>{
       const label=longDate(d.date)+', '+(d.total?d.taken+' of '+d.total+' taken':'No doses due');
       return `<button class="bar" data-act="chart-day" data-key="${d.date}" title="${label}" aria-label="${label}">
         <span>${d.total?d.taken+'/'+d.total:'–'}</span>
-        <i><em style="height:${d.percent||0}%"></em></i>
+        <i><em style="height:${d.total?Math.round(100*d.taken/d.total):0}%"></em></i>
         <span>${weekday(d.date)}</span></button>`;
     }).join('');
     const range=shortDate(days[0].date)+' – '+shortDate(end)+(end.slice(0,4)!==today().slice(0,4)?', '+end.slice(0,4):'');
     const chartBody=`<div class="chartstats"><span>${summary}</span><span>${range}</span></div><div class="bars">${bars}</div>`;
-    if(compact)return `<div class="compactchart">${chartBody}</div>`;
+    if(compact)return `<div class="compactchart">${chartBody}${weekReport.button(end)}</div>`;
     return `<section class="panel chartpanel"><div class="panelhead"><h2>Weekly adherence</h2>
       <div class="dates">
       <button class="icon" data-act="chart-back" aria-label="Earlier week">${icon('left',18)}</button>
@@ -117,7 +110,8 @@ const ui = (() => {
       <button class="icon" data-act="chart-next" aria-label="Later week" ${weeksBack===0?'disabled':''}>${icon('right',18)}</button>
       </div></div>
       ${chartBody}
-      <p>Includes doses already due or logged. Select a bar to view that day’s schedule.</p></section>`;
+      <div class="week-foot"><p>Includes doses already due or logged. Select a bar to view that day’s schedule.</p>
+      ${weekReport.button(end)}</div></section>`;
   }
 
   function center(rows) {
@@ -165,6 +159,7 @@ const ui = (() => {
         save();renderNotices();break;
       case 'period':
         weekly=k==='week';render();$('.segment [aria-pressed=true]').focus({preventScroll:true});break;
+      case 'share-week':weekReport.preview(k);break;
       case 'chart-back':weeksBack++;render();break;
       case 'chart-next':weeksBack=Math.max(0,weeksBack-1);render();break;
       case 'chart-now':weeksBack=0;render();break;

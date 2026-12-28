@@ -96,3 +96,34 @@ def test_assistant_read_only(app):
         assert expect in response.json["text"]
     assert c.get("/api/due").json["revision"] == 0
     assert c.post("/api/ask", headers=headers, json=dict(message=" ")).status_code == 400
+
+
+def test_permissioned_family(app):
+    owner, ha = register(app, "parent", True)
+    carer, hb = register(app, "child")
+    other, hc = register(app, "outsider")
+    def post(client, heads, verb, **body):
+        return client.post("/api/family", headers=heads, json=dict(verb=verb, **body))
+    item = post(owner, ha, "invite", target="child", alerts=True, reports=False).json["links"][0]
+    key = item["id"]
+    assert other.get("/api/family").json["links"] == []
+    assert not carer.get("/api/family").json["links"][0]["events"]
+    assert post(other, hc, "accept", id=key).status_code == 400
+    assert post(owner, ha, "accept", id=key).status_code == 400
+    assert post(carer, hb, "accept", id=key).status_code == 200
+    assert post(carer, hb, "permissions", id=key, reports=True, alerts=True).status_code == 400
+    state = new_schedule("parent", TZ, True)
+    now = datetime.now(ZoneInfo(TZ))
+    med = state["meds"][0]
+    med["time"] = now.strftime("%H:%M")
+    day = now.date().isoformat()
+    state["logs"][day+"_"+med["id"]] = dict(day=day,med=med,status="Taken",at=int(now.timestamp()*1000))
+    assert owner.put("/api/state", headers=ha, json=dict(state=state, revision=0)).status_code == 200
+    record = carer.get("/api/family").json["links"][0]
+    assert any(e["state"]==0 for e in record["events"])
+    assert not record["summary"] and "Sample A" not in str(record)
+    assert post(owner,ha,"permissions",id=key,alerts=False,reports=True).status_code == 200
+    record = carer.get("/api/family").json["links"][0]
+    assert not record["events"] and "taken" in record["summary"]
+    assert post(owner,ha,"remove",id=key).status_code == 200
+    assert not carer.get("/api/family").json["links"]

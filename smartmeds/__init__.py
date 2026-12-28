@@ -11,6 +11,7 @@ from flask import (Flask, Response, abort, g, redirect, render_template,
 from flask_login import LoginManager, UserMixin, current_user, login_required, login_user, logout_user
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from .family import setup as setup_family
 from .analysis import chart, insights, reply, week
 from .schedule import new_schedule, recent_due, validate, zone
 
@@ -68,6 +69,8 @@ def create_app(database=None):
                 password TEXT NOT NULL, state TEXT NOT NULL,
                 rev INTEGER DEFAULT 0, due TEXT DEFAULT '{}')""")
 
+    setup_family(app, db)
+
     @login.user_loader
     def user(uid):
         row = db().execute("SELECT id FROM users WHERE id=?", (uid,)).fetchone()
@@ -86,7 +89,8 @@ def create_app(database=None):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
-            "frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+            "script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob:; "
+            "connect-src 'self' https://cdn.jsdelivr.net; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
         return response
 
     @app.route("/login", methods=["GET", "POST"])
@@ -150,7 +154,7 @@ def create_app(database=None):
 
     @app.get("/<asset>")
     def shared(asset):
-        if asset not in {"features.js", "app.js", "style.css", "mark.svg", "bottle.svg",
+        if asset not in {"family.js", "assistant.js", "mobile.js", "mobile.css", "icon-192.png", "features.js", "weekly.js", "app.js", "style.css", "mark.svg", "bottle.svg",
                          "DMSans_400Regular.ttf", "DMSans_700Bold.ttf"}:
             abort(404)
         return send_from_directory(DOCS, asset)

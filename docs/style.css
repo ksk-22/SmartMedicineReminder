@@ -373,3 +373,24 @@ dialog:has(.feedbody) .choices .btn{flex:1;padding-inline:12px}
   .logline .tag{grid-row:1/3;grid-column:2}
   .breakdown{font-size:.79rem}
 }
+
+/* Weekly analysis preview and device sharing */
+.week-foot,.report-actions,.share-options,.include-chart{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.week-foot{justify-content:space-between;margin-top:18px}
+.week-foot p{margin:0;text-align:left;flex:1 1 260px}
+.report-actions{justify-content:space-between}
+.compactchart .share-week{margin-top:12px;width:100%}
+.share-week{color:var(--blue)}
+#week-preview{display:block;width:100%;height:auto;border-radius:10px}
+#week-message{font:inherit;font-size:.93rem;line-height:1.5;color:var(--ink);background:var(--wash);border:1px solid var(--line);border-radius:8px;resize:vertical;width:100%;padding:10px 12px;min-height:8.8em}
+.include-chart{cursor:pointer;font-weight:400}
+.include-chart input{margin:0;min-height:0;width:18px;height:18px;accent-color:var(--accent)}
+.share-options .btn{flex:1;min-height:42px}
+#send-week{min-height:44px}
+#share-result:empty{display:none}
+@media(max-width:540px){
+  .week-foot .share-week,.report-actions .share-week{width:100%;min-height:42px}
+  .report-actions{justify-content:center}
+  .share-options .btn{font-size:.85rem;padding-inline:9px}
+  #week-message{min-height:11em}
+}

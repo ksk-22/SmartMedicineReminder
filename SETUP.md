@@ -2,6 +2,18 @@
 
 For the local Flask app, see [Python setup and tests](PYTHON.md). It requires no cloud keys or Firebase sign-in.
 
+## Enable family sharing
+
+If accounts already work, use the existing project. Publishing the web files alone does not deploy database permissions.
+
+1. Open **Firestore Database → Rules** in the Firebase console. Compare the current rules with [firestore.rules](firestore.rules). Save a copy of the existing rules.
+2. Add the complete `match /familyLinks/{link}` block inside `match /databases/{database}/documents`, alongside the schedules block. Keep the existing schedule and unrelated rules intact. Publish the merged rules. Never enable public database access.
+3. Reload both clients. With two verified demo accounts, send an invitation through **Family**, accept on the second account, then log a fictional dose in the first account. Check the second account’s feed. Revoke the link and confirm it disappears.
+
+The family document stores both account identifiers and selected aggregate data. After acceptance, the member UID controls access. Only the owner can publish the feed and set permissions. Either party may delete the link. Changes to permissions clear the old feed before republishing. Schedules stay owner-only. A recipient can retain anything copied before revocation.
+
+The emulator tests cover verified membership, list queries, acceptance, rejected unauthorized reads and writes, and revocation. No background delivery service is required for open-app family updates.
+
 ## Connect the GitHub Pages version to Firebase
 
 GitHub Pages serves the web app from `main/docs`. It cannot run the scheduler. You can activate accounts first and add email later. Guest mode works without either service.

@@ -22,6 +22,46 @@ service cloud.firestore {
       allow update: if owner() && valid()
         && request.resource.data.revision == resource.data.revision + 1;
     }
+    match /familyLinks/{link} {
+      function verified() {
+        return request.auth != null && request.auth.token.email_verified == true;
+      }
+      function party() {
+        return verified() && (resource.data.owner == request.auth.uid ||
+          resource.data.member == request.auth.uid ||
+          resource.data.target == request.auth.token.email);
+      }
+      function valid(d) {
+        return d.alerts is bool && d.reports is bool && (d.alerts || d.reports)
+          && d.events is list && d.events.size() <= 400
+          && d.summary is string && d.summary.size() <= 300
+          && d.updatedAt is int && (d.reports || d.summary == '')
+          && (d.alerts || d.events.size() == 0)
+          && (d.member != '' || (d.events.size() == 0 && d.summary == ''));
+      }
+      function accept(d) {
+        return resource.data.target == request.auth.token.email
+          && resource.data.member == '' && d.member == request.auth.uid
+          && d.recipient == request.auth.token.email && d.target == ''
+          && d.since is int && d.since > request.time.toMillis()-300000
+          && d.since <= request.time.toMillis()+300000
+          && d.diff(resource.data).affectedKeys().hasOnly(['target','member','recipient','since']);
+      }
+      function ownerUpdate(d) {
+        return resource.data.owner == request.auth.uid &&
+          d.diff(resource.data).affectedKeys().hasOnly(['alerts','reports','events','summary','updatedAt']);
+      }
+      allow read, delete: if party();
+      allow create: if verified() && request.resource.data.owner == request.auth.uid
+        && request.resource.data.sender == request.auth.token.email
+        && request.resource.data.target is string && request.resource.data.target.size() > 3
+        && request.resource.data.target.size() <= 254 && request.resource.data.target != request.auth.token.email
+        && request.resource.data.keys().hasOnly(['owner','sender','target','member','recipient','since','alerts','reports','events','summary','updatedAt'])
+        && request.resource.data.member == '' && request.resource.data.recipient == ''
+        && request.resource.data.since == 0 && valid(request.resource.data);
+      allow update: if verified() && valid(request.resource.data) &&
+        (ownerUpdate(request.resource.data) || accept(request.resource.data));
+    }
     // Delivery records are server-only. All other client access is denied.
   }
 }

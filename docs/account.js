@@ -77,6 +77,7 @@ const account = (() => {
   }
 
   function session(next) {
+    family.bind(null);
     const token = ++generation;
     stop?.();
     stop = null;
@@ -104,6 +105,7 @@ const account = (() => {
       data=load();
       $('#mode').textContent='Demo mode';
       render();
+      family.bind(null);
       status('Sync unavailable');
       cloudProblem();
     };
@@ -118,7 +120,13 @@ const account = (() => {
       closeMenu();
       button().hidden=true;
       $('#mode').textContent='Cloud account';
-      show(record, initial?{}:data);
+      const preferences=initial?{}:data;
+      if(initial){
+        try {preferences.notifications=localStorage.getItem('smartmeds-alerts-'+user.uid)==='true';} catch {}
+      }
+      show(record, preferences);
+      if(initial) family.bind(service.family(user));
+      else document.dispatchEvent(new Event('smartmeds:saved'));
       if (!initial) toast('Schedule updated from another device.');
     },failed);
   }
@@ -142,7 +150,10 @@ const account = (() => {
       show(confirmed,data);
       status('Change not saved');
       toast(err.message==='conflict'?'Another device changed this schedule. Review the latest version and try again.':'Could not save to the cloud. Change reverted.');
-    } finally { if (token===generation) saving=false; }
+    } finally { if (token===generation) {
+        saving=false;
+        document.dispatchEvent(new Event('smartmeds:saved'));
+      } }
   }
 
   function emailPanel() {

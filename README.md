@@ -8,6 +8,19 @@
 
 The public demo works without an account. It starts with a fictional profile and four sample medicines. Firebase is configured for account sync. Scheduled email is disabled on the public demo.
 
+## Install on a phone or PC
+
+Open the [live demo](https://ksk-22.github.io/SmartMedicineReminder/) and choose **Install app** in the side menu. On Android, use Chrome’s **Add to Home screen**. In Safari on iPhone, use **Share → Add to Home Screen**. On a PC, use the install option in Chrome or Edge. This is an installable web app. After a complete visit, guest mode can open offline. Accounts, family sync and the initial scanner download need a connection.
+
+The phone navigation bar puts Home, Medicines, Assistant, Family and Analytics within reach. Sign in with the same verified account for the same schedule on another device. Each guest schedule stays in its own browser.
+
+## Share progress
+
+- In **Analytics** or **History**, choose a week and select **Share weekly analysis**. Check the preview, then choose an app, copy the summary or download a PNG. Exports include dates and counts. Medicine names, notes, identity and predictions stay out of the export.
+- **Family** offers separate permissions for status alerts and a rolling seven-day summary. This requires the [family rules update](SETUP.md#enable-family-sharing). Enter a trusted person’s verified account email. The invitation appears in their Family tab. They can accept or decline there. You can adjust permissions or revoke access, and recipients can leave.
+- A dose logged within 30 minutes of its original time counts as on time. The feed also shows early, late, skipped and unlogged entries. Unlogged means 30 minutes have elapsed after the latest reminder time, including snoozes. It only describes the log. Status access includes timing. Weekly access includes totals from before acceptance within the displayed week.
+- Keep both apps open and connected for live updates. Use the bell to opt into browser notifications. The cloud feed updates from the owner’s open app, including upcoming reminder times for up to 24 hours. Check the last sync time before interpreting an unlogged entry. A suspended or closed app can miss alerts. No background family push or email is configured.
+
 ## Dashboard
 
 Use the navigation toggle next to the logo to collapse the sidebar or open it on a phone. Select **Doses taken**, **Pending doses** or **Skipped doses** to filter today’s schedule. Select the same filter again to see all doses. On small screens the next pending dose comes first.
@@ -20,7 +33,8 @@ Open [SmartMeds](https://ksk-22.github.io/SmartMedicineReminder/) and choose **S
 
 - **Weekly report** draws a downloadable PNG using the previous six days and today. Open **Try 56 fictional logs** for a separate example that leaves your schedule unchanged.
 - **Skip estimate** fits a small logistic regression in the browser. It uses scheduled time and weekend status from the previous 56 completed days, with at least 20 logs and three of each outcome. The estimate concerns a skipped entry, not whether medication was taken.
-- **Assistant** uses local keyword matching to answer simple requests or open a form. Try “next dose”, “weekly report”, “list medicines” and “add a reminder”.
+- **Assistant** accepts typed commands or speech in supported browsers. Try “Add Sample A 1 tablet at 8 AM daily”, “Edit Sample A” or “Remove Sample A”. Review changes before confirming. Enable **Read replies aloud** for spoken responses. Speech may use the device provider’s online services.
+- **Camera** and **Choose photo** read a single fictional printed English label with Tesseract.js. The browser loads the OCR software and English data from jsDelivr and processes the image locally. Correct the extracted text, choose **Review reminder**, then check every field. Complex schedules, handwriting and unclear images may produce incorrect or missing fields. The app never saves a scan automatically.
 
 The [browser implementation](docs/insights.js) runs in JavaScript on GitHub Pages. The local edition uses Python, SQLite and scikit-learn. The two editions keep their data separate and estimates can differ. Use only fictional data.
 
@@ -72,5 +86,7 @@ Open [localhost:8000](http://localhost:8000). No build step is needed for guest 
 ## Interface tests
 
 With Playwright and its Chromium browser installed, run `node test/interface.cjs` and `node test/pages.cjs` from the repository root. This guest-mode test covers theme and avatar persistence, calendar navigation, adherence totals, notifications, reduced motion and responsive widths. It runs with a fixed clock and Firebase disabled.
+
+Run `node test/mobile.cjs` to check the installable shell, offline reload, assistant confirmations, simulated camera and voice input, and simulated sharing. For real OCR against a synthetic label, install `tesseract.js@6.0.1 tesseract.js-core@6.1.2 @tesseract.js-data/eng@1.0.0` in a temporary npm directory and set `OCR_MODULES` to its `node_modules` path. The test serves those packages locally.
 
 > **Portfolio demo.** Use fictional data only. Timers, network access and email delivery can be delayed or interrupted. Do not rely on this project for real medication decisions or time-critical reminders.

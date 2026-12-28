@@ -26,57 +26,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('smartmeds:analytics',analytics);
   analytics();
 
-  function weekly() {
-    const now = Date.now();
-    const days = Array.from({length:7}, (_, i) => {
-      const date = shift(today(), i-6);
-      const rows = schedule(date).filter(r=>r.due<=now || data.logs[r.k]);
-      const taken = rows.filter(r=>r.status==='Taken').length;
-      const skipped = rows.filter(r=>r.status==='Skipped').length;
-      return {date, taken, skipped, total:rows.length};
-    });
-    const sum = key=>days.reduce((n,d)=>n+d[key],0);
-    const total=sum('total'), taken=sum('taken'), skipped=sum('skipped');
-    const title=total ? `${taken} of ${total} taken (${Math.round(100*taken/total)}%)` : 'No doses due or logged';
-    const detail=`${skipped} skipped · ${total-taken-skipped} unlogged`;
-    return {days,title,detail};
-  }
-
-  function draw(canvas, week) {
-    const ctx=canvas.getContext('2d');
-    ctx.fillStyle='#f2f8f9';
-    ctx.fillRect(0,0,840,444);
-    ctx.fillStyle='#1e3940';
-    ctx.font='bold 26px Arial';
-    ctx.fillText('SmartMeds   /   '+week.days[0].date+' to '+week.days[6].date,32,46);
-    ctx.font='bold 36px Arial';
-    ctx.fillText(week.title,32,100);
-    ctx.font='24px Arial';
-    ctx.fillText(week.detail,32,138);
-    ctx.textAlign='center';
-    const max=Math.max(1,...week.days.map(d=>d.total));
-    week.days.forEach(({date,taken,total,skipped},i)=>{
-      const x=90+110*i;
-      let y=330;
-      [taken,skipped,total-taken-skipped].forEach((n,j)=>{
-        const height=n*132/max;
-        ctx.fillStyle=['#00788a','#db6a43','#aab6ca'][j];
-        ctx.fillRect(x-25,y-height,50,height);
-        y-=height;
-      });
-      ctx.fillStyle='#1e3940';
-      ctx.fillText(total?taken+'/'+total:'–',x,y-10);
-      ctx.fillText(dateFrom(date).toLocaleDateString('en-US',{weekday:'short'}),x,362);
-    });
-    ctx.textAlign='left';
-    ['Taken','Skipped','Unlogged'].forEach((label,i)=>{
-      ctx.fillStyle=['#00788a','#db6a43','#aab6ca'][i];
-      ctx.fillRect(114+i*224,399,19,19);
-      ctx.fillStyle='#1e3940';
-      ctx.fillText(label,146+i*224,417);
-    });
-  }
-
   // Fit an L2-regularized logistic regression with an unpenalized intercept.
   function features(dt) {
     const a = 2*Math.PI*(dt.getHours()*60+dt.getMinutes())/1440;
@@ -132,16 +81,17 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function report() {
-    const week=weekly();
+    const week=weekReport.weekly();
     modal('Weekly report', `
       <canvas class="weekly-png" width="840" height="444" role="img" aria-label="${week.title}, ${week.detail}"></canvas>
-      <a class="textbtn export-png" download="SmartMeds-${today()}.png">Download chart (PNG)</a>
+      <div class="report-actions">${weekReport.button(week.days[6].date)}
+        <a class="textbtn export-png" download="SmartMeds-${today()}.png">Download chart (PNG)</a></div>
       <strong>Skip estimate</strong>
       <p id="estimate" aria-live="polite"></p>
       <button class="textbtn" type="button" id="example">Try 56 fictional logs</button>
       <p class="hint">Experimental model based on time of day and weekend patterns. Missing logs are excluded. Use only for this demo.</p>`);
     const canvas=$('.weekly-png');
-    draw(canvas,week);
+    weekReport.draw(canvas,week);
     $('.export-png').href=canvas.toDataURL();
     let example=false;
     $('#estimate').textContent=modelText(false);
@@ -155,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function respond(message) {
     const text=message.toLowerCase().trim();
     if(/\b(weekly|week|report|progress|adherence)\b/.test(text)){
-      const w=weekly();
+      const w=weekReport.weekly();
       return [w.title+' · '+w.detail,'report','Open weekly report'];
     }
     if(/\b(add|new|create|set up)\b/.test(text))
@@ -169,35 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return ['I can help with reminders only. Try “next dose” or “weekly report”.'];
   }
 
-  function assistant(){
-    modal('Reminder assistant', `
-      <p class="hint">Choose a shortcut or ask about your schedule. This demo cannot give medical advice.</p>
-      <div class="suggestions">${['Next dose','Weekly report','List medicines','Add a reminder'].map(q=>'<button type="button">'+q+'</button>').join('')}</div>
-      <label>Message<input name="message" required maxlength="160" autocomplete="off" placeholder="What is due?"></label>
-      <div class="demo-answer" role="status"></div>`, 'Ask', ({message})=>answer(message));
-    function answer(q){
-      const [text,cmd,label]=respond(q);
-      const box=$('.demo-answer');
-      box.textContent=text;
-      if(!cmd)return;
-      const button=document.createElement('button');
-      button.type='button';
-      button.className='textbtn';
-      button.textContent=label;
-      button.onclick=()=>{
-        if(cmd==='report')report();
-        if(cmd==='add')medicineForm();
-        if(cmd==='list'){dialog.close();location.hash='medicines';}
-      };
-      box.append(button);
-    }
-    for(const button of document.querySelectorAll('.suggestions button')){
-      button.onclick=()=>{
-        $('dialog input').value=button.textContent;
-        answer(button.textContent);
-      };
-    }
-  }
+  function assistant(){ reminderAssistant.open(respond, report); }
 
   async function share(){
     try {

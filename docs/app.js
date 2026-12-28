@@ -75,7 +75,10 @@ function load(){
 let data=load(), day=today(), filter='All doses', page='dashboard', current=today(), lastHour=new Date().getHours();
 function save(){
   if(account.saveDevice) return account.saveDevice(data);
-  if(account.active()) return;
+  if(account.active()) {
+    try {localStorage.setItem('smartmeds-alerts-'+account.profileId(),String(data.notifications));} catch {}
+    return;
+  }
   try { localStorage.setItem(key,JSON.stringify(data)); }
   catch {temporary=true;}
   $('#storage').textContent=temporary?'Session only · storage unavailable':'Saved in this browser';
@@ -268,25 +271,29 @@ function modal(title,body,submit,handler){
     if(handler)handler(Object.fromEntries(new FormData(e.target)));
   };
   if(!dialog.open)dialog.showModal();
+  dialog.scrollTop=0;
 }
 const problem=msg=>$('#error').textContent=msg;
 const finish=message=>{dialog.close();if(account.active())return account.commit(message);save();render();toast(message);};
-function medicineForm(m){
+function medicineForm(m,draft){
   const now=new Date(Date.now()+30*60000);
   const f=m||{name:'',dose:'',start:page==='dashboard'&&day>today()?day:iso(now),time:clock(now.getHours()*60+now.getMinutes()),type:'Tablet',repeat:'Daily',notes:'',color:'blue'};
+  if(draft)Object.assign(f,{name:draft.name,dose:draft.dose,time:draft.time,repeat:draft.repeat,type:draft.type,start:draft.start||today()});
   const options=(arr,value)=>arr.map(s=>`<option ${s===value?'selected':''}>${s}</option>`).join('');
-  modal(m?'Edit medicine':'Add medicine',`
+  modal(m?'Edit medicine':draft?'Review reminder':'Add medicine',`
+    ${draft?'<p class="hint">Verify every field against the original instructions. Fill in missing details before saving.</p>':''}
     <label>Medicine name<input name="name" maxlength="54" required placeholder="e.g. Vitamin C" value="${esc(f.name)}"></label>
     <div class="fields"><label>Dosage<input name="dose" maxlength="42" required placeholder="e.g. 1 tablet" value="${esc(f.dose)}"></label>
-    <label>Form<select name="type">${options(types,f.type)}</select></label></div>
+    <label>Form<select name="type" required>${draft?'<option value="">Choose form</option>':''}${options(types,f.type)}</select></label></div>
     <div class="fields"><label>Start date<input type="date" required min="1900-01-01" max="9999-12-31" name="start" value="${f.start}"></label>
     <label>Reminder time<input type="time" required name="time" value="${f.time}"></label></div>
-    <label>Repeat<select name="repeat">${options(['Daily','Once'],f.repeat)}</select></label>
+    <label>Repeat<select name="repeat" required>${draft?'<option value="">Choose frequency</option>':''}${options(['Daily','Once'],f.repeat)}</select></label>
     <label>Notes (optional)<input name="notes" maxlength="95" placeholder="e.g. After breakfast" value="${esc(f.notes)}"></label>
     <fieldset><legend>Medicine color</legend><div class="swatches">${colors.map((c,i)=>`<label class="c${i}"><input type="radio" aria-label="${c}" name="color" value="${c}" ${c===f.color?'checked':''}><span></span></label>`).join('')}</div></fieldset>
-    <p class="hint">Use sample data only. In-app alerts require this page to stay open.</p>`,m?'Save changes':'Add medicine',v=>{
+    <p class="hint">Use sample data only. In-app alerts require this page to stay open.</p>`,m?'Save changes':draft?'Confirm and add':'Add medicine',v=>{
     for(const field of ['name','dose','notes'])v[field]=v[field].trim();
     if(!v.name||!v.dose)return problem('Enter a medicine name and dosage.');
+    if(draft && v.repeat==='Once' && +new Date(v.start+'T'+v.time)<Date.now())return problem('Choose a future time for a one-time reminder.');
     if(!m && v.repeat==='Once' && v.start<today())return problem('Choose today or a future date for a one-time reminder.');
     const updated={...v,id:m?m.id:id()};
     if(m){
@@ -304,6 +311,12 @@ function clearTimers(mid){
   for(const map of [data.snoozes,data.sent]){
     for(const k of Object.keys(map))if(k.endsWith('_'+mid))delete map[k];
   }
+}
+function confirmRemoval(med){
+  modal('Delete medicine?',`<p>Remove <strong>${esc(med.name)}</strong> · ${timeText(med.time)} and its pending reminders? Logged doses will stay in History.</p>`,'Delete',()=>{
+    data.meds=data.meds.filter(m=>m.id!==med.id);
+    clearTimers(med.id);finish('Medicine deleted');
+  });
 }
 function medicineMenu(el,k){
   popup(el,action('edit','Edit medicine','edit','item',k)+action('delete','Delete medicine','trash','item danger',k));
@@ -364,10 +377,10 @@ function alerts(){
   <p class="hint">Browser alerts are ${enabled?'on':'off'}. Keep this page open for in-app and browser alerts.</p>
   <div class="choices">${action('notify',enabled?'Turn off notifications':'Enable notifications','bell','btn primary')}${action('test','Test reminder','','btn outline')}</div>`);
 }
-function desktopAlert(test=false){
+async function desktopAlert(test=false){
   if(data.notifications&&permitted()){
-    try { new Notification('SmartMeds',{body:test?'This is a test reminder.':'A scheduled reminder is due. Open your dashboard.',icon:'mark.svg',tag:'smartmeds'}); }
-    catch { toast('This browser supports in-app reminders only.'); }
+    const sent=await deviceApp.notify(test?'This is a test reminder.':'A scheduled reminder is due. Open your dashboard.','smartmeds');
+    if(!sent)toast('This browser supports in-app reminders only.');
   }
 }
 async function toggleNotifications(){
@@ -450,11 +463,7 @@ document.addEventListener('click',e=>{
     case 'add':medicineForm();break;
     case 'edit':if(med)medicineForm(med);break;
     case 'manage':medicineMenu(el,k);break;
-    case 'delete':
-      if(med)modal('Delete medicine?',`<p>Remove ${esc(med.name)} and its pending reminders? Logged doses will stay in History.</p>`,'Delete',()=>{
-        data.meds=data.meds.filter(m=>m.id!==k);
-        clearTimers(k);finish('Medicine deleted');
-      });break;
+    case 'delete':if(med)confirmRemoval(med);break;
     case 'dose':case 'historic':doseMenu(el,k);break;
     case 'take':logDose(k,'Taken');break;
     case 'skip':logDose(k,'Skipped');break;

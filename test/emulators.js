@@ -45,6 +45,39 @@ async function run() {
   assert.equal(await call(theirs,path,fields),403);
   assert.equal(await call(mine,path,fields),403);
   assert.equal(await call(mine,'deliveryReceipts/'+owner.uid,fields),403);
+  const link='familyLinks/example';
+  const invite={owner:{stringValue:owner.uid},sender:{stringValue:owner.email},
+    target:{stringValue:other.email},member:{stringValue:''},recipient:{stringValue:''},
+    since:{integerValue:'0'},alerts:{booleanValue:true},reports:{booleanValue:false},
+    events:{arrayValue:{values:[]}},summary:{stringValue:''},updatedAt:{integerValue:'0'}};
+  const third=await token(await auth.createUser({email:'third@example.com',password,emailVerified:true}));
+  assert.equal(await call(mine,link,invite),200);
+  const canList=async (id,field,value)=>{
+    const res=await fetch(root.slice(0,-1)+':runQuery',{
+      method:'POST',headers:{Authorization:'Bearer '+id,'Content-Type':'application/json'},
+      body:JSON.stringify({structuredQuery:{from:[{collectionId:'familyLinks'}],
+        where:{fieldFilter:{field:{fieldPath:field},op:'EQUAL',value:{stringValue:value}}}}})
+    });
+    return res.status;
+  };
+  assert.equal(await canList(mine,'owner',owner.uid),200);
+  assert.equal(await canList(theirs,'target',other.email),200);
+  assert.equal(await canList(third,'target',other.email),403);
+  assert.equal(await call(third,link),403);
+  assert.equal(await call(unverified,link),403);
+  const accepted={...invite,target:{stringValue:''},member:{stringValue:other.uid},
+    recipient:{stringValue:other.email},since:{integerValue:String(Date.now())}};
+  assert.equal(await call(mine,link,accepted),403);
+  assert.equal(await call(theirs,link,accepted),200);
+  assert.equal(await canList(theirs,'member',other.uid),200);
+  assert.equal(await call(theirs,link,{...accepted,reports:{booleanValue:true}}),403);
+  assert.equal(await call(mine,link,{...accepted,summary:{stringValue:'private'}}),403);
+  assert.equal(await call(mine,link,{...accepted,reports:{booleanValue:true},summary:{stringValue:'Shared'}}),200);
+  assert.equal(await call(theirs,link),200);
+  assert.equal(await call(theirs,path),403);
+  assert.equal((await fetch(root+link,{method:'DELETE',headers:{Authorization:'Bearer '+mine}})).status,200);
+  assert.equal(await call(theirs,link),403);
+  console.log('Passed family consent, permissions, isolation and revocation.');
   const iso=new Date().toISOString();
   await db.doc(path).update({emailEnabled:true,meds:[
     {id:'abc',name:'Hidden',time:iso.slice(11,16),repeat:'Daily',start:iso.slice(0,10)}
