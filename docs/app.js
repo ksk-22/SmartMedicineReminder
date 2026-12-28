@@ -60,6 +60,7 @@ function samples(){
 }
 let temporary=false;
 function load(){
+  if(account.initial) return account.initial();
   try {
     const saved=JSON.parse(localStorage.getItem(key));
     if(saved && Array.isArray(saved.meds) && saved.logs && saved.snoozes && saved.sent) return saved;
@@ -68,6 +69,7 @@ function load(){
 }
 let data=load(), day=today(), filter='All doses', page='dashboard', current=today(), lastHour=new Date().getHours();
 function save(){
+  if(account.saveDevice) return account.saveDevice(data);
   if(account.active()) return;
   try { localStorage.setItem(key,JSON.stringify(data)); }
   catch {temporary=true;}
@@ -341,6 +343,7 @@ function tick(){
   }
   let changed=false;
   for(const r of schedule(today())){
+    if(account.ready && !account.ready(r))continue;
     if(data.logs[r.k]||r.due>now||data.sent[r.k]||now-r.due>=3600000)continue;
     data.sent[r.k]=r.due;
     desktopAlert();

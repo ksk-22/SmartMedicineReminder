@@ -4,9 +4,17 @@
 
 **SmartMeds** helps users plan one-time and daily reminders, see the next scheduled dose, and keep a history of doses marked as taken or skipped.
 
-[Open the live demo](https://ksk-22.github.io/SmartMedicineReminder/) · [Connect Firebase and email](SETUP.md)
+[Run the Python app](PYTHON.md) · [Open the live demo](https://ksk-22.github.io/SmartMedicineReminder/) · [Connect Firebase and email](SETUP.md)
 
 The public demo works without an account. It starts with a fictional profile and four sample medicines. Firebase is configured for account sync. Scheduled email is disabled on the public demo.
+
+## Python edition
+
+Run the same dashboard on your computer with **Flask, Flask-Login, SQLite and APScheduler**. Download a seven-day Matplotlib report, compare logging patterns, and try a scikit-learn estimate of the next skipped log. A local reminder assistant can open the add form, show the next pending dose or summarize the week.
+
+[Windows, macOS and Linux setup](PYTHON.md) · [Python source](smartmeds/) · [Tests](test/test_local.py)
+
+Choose the sample account option to explore 28 days of fictional history. The model uses explicit outcomes only. It cannot tell whether someone took medication. Python data stays separate from the public site. The remaining sections describe the GitHub Pages version.
 
 ## What you can do
 
@@ -35,7 +43,7 @@ Add a fictional medicine with a one-time reminder a minute ahead. Leave the page
 
 Guest entries are never copied to a cloud account. Signing out restores the guest schedule on that device. The original [React starter](frontend/) is separate from the deployed app.
 
-## Run locally
+## Run the static demo locally
 
 From the repository root, serve the static site with Python 3.
 

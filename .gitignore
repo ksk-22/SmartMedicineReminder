@@ -6,3 +6,11 @@ node_modules/
 .secret*
 *serviceAccount*.json
 *firebase-adminsdk*.json
+
+# Local Python app and private demo data
+.venv/
+__pycache__/
+.pytest_cache/
+instance/
+*.sqlite*
+*.pyc

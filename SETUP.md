@@ -1,4 +1,8 @@
-# Connect SmartMeds to Firebase
+# SmartMeds setup
+
+For the local Flask app, see [Python setup and tests](PYTHON.md). It requires no cloud keys or Firebase sign-in.
+
+## Connect the GitHub Pages version to Firebase
 
 GitHub Pages serves the web app from `main/docs`. It cannot run the scheduler. You can activate accounts first and add email later. Guest mode works without either service.
 
