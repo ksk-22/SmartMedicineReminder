@@ -8,6 +8,16 @@
 
 The public demo works without an account. It starts with a fictional profile and four sample medicines. Firebase is configured for account sync. Scheduled email is disabled on the public demo.
 
+## Share the demo
+
+Open [SmartMeds](https://ksk-22.github.io/SmartMedicineReminder/) and choose **Share** to copy the public URL. It contains no account credentials, logs or schedule information. No installation or sign-in is required.
+
+- **Weekly report** draws a downloadable PNG using the previous six days and today. Open **Try 56 fictional logs** for a separate example that leaves your schedule unchanged.
+- **Skip estimate** fits a small logistic regression in the browser. It uses scheduled time and weekend status from the previous 56 completed days, with at least 20 logs and three of each outcome. The estimate concerns a skipped entry, not whether medication was taken.
+- **Assistant** uses local keyword matching to answer simple requests or open a form. Try “next dose”, “weekly report”, “list medicines” and “add a reminder”.
+
+The [browser implementation](docs/insights.js) runs in JavaScript on GitHub Pages. The local edition uses Python, SQLite and scikit-learn. The two editions keep their data separate and estimates can differ. Use only fictional data.
+
 ## Python edition
 
 Run the same dashboard on your computer with **Flask, Flask-Login, SQLite and APScheduler**. Download a seven-day Matplotlib report, compare logging patterns, and try a scikit-learn estimate of the next skipped log. A local reminder assistant can open the add form, show the next pending dose or summarize the week.
@@ -55,6 +65,6 @@ Open [localhost:8000](http://localhost:8000). No build step is needed for guest 
 
 ## Interface tests
 
-With Playwright and its Chromium browser installed, run `node test/interface.cjs` from the repository root. This guest-mode test covers theme and avatar persistence, calendar navigation, adherence totals, notifications, reduced motion and responsive widths. It runs with a fixed clock and Firebase disabled.
+With Playwright and its Chromium browser installed, run `node test/interface.cjs` and `node test/pages.cjs` from the repository root. This guest-mode test covers theme and avatar persistence, calendar navigation, adherence totals, notifications, reduced motion and responsive widths. It runs with a fixed clock and Firebase disabled.
 
 > **Portfolio demo.** Use fictional data only. Timers, network access and email delivery can be delayed or interrupted. Do not rely on this project for real medication decisions or time-critical reminders.
