@@ -111,10 +111,20 @@ const account = (() => {
   function init() {
     $('#mode').textContent = 'Local account';
     $('#storage').textContent = 'Saved in SQLite';
-    $('#main').insertAdjacentHTML('beforebegin', `<section class="wrap tools" aria-label="Python tools">
-      <span>Local workspace · Sample data only</span>
-      ${action('report','Weekly report','chart','textbtn')}
-      ${action('ask','Assistant','plus','textbtn')}</section>`);
+    $('#utilities').innerHTML = `<button data-act="report" aria-label="Weekly report" title="Weekly report">${icon('report',18)}<span>Weekly report</span></button>
+      <button data-act="ask" aria-label="Assistant" title="Assistant">${icon('assistant',18)}<span>Assistant</span></button>`;
+    async function analytics(){
+      const output=$('#analysis-result');
+      if(!output)return;
+      output.textContent='Checking your log…';
+      $('#analysis-tools').innerHTML=action('report','Weekly report','report','btn primary');
+      try {
+        const result=await api('/api/insights');
+        output.textContent=result.estimate;
+      } catch { output.textContent='Could not load the estimate. Check your connection.'; }
+    }
+    document.addEventListener('smartmeds:analytics',analytics);
+    analytics();
     if (browserZone !== data.timeZone) {
       // Times follow the browser. Clear old snoozes only on explicit confirmation.
       modal('Time zone changed', '<p>Switch to '+esc(browserZone)+'? Scheduled clock times stay the same. Existing snoozes will be cleared. Sign out to keep the previous zone.</p>'+action('signout','Sign out','','textbtn'),

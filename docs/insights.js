@@ -2,17 +2,29 @@
 // Static edition only. Flask injects its own client before features.js.
 document.addEventListener('DOMContentLoaded', () => {
   const publicURL = 'https://ksk-22.github.io/SmartMedicineReminder/';
-  const tools = document.createElement('section');
-  tools.className = 'wrap demo-tools';
-  tools.setAttribute('aria-label','Demo tools');
+  const tools = $('#utilities');
   tools.innerHTML = `
-    <span>Interactive demo · Use fictional data only</span>
-    <button type="button" data-tool="report">${icon('chart',17)}Weekly report</button>
-    <button type="button" data-tool="assistant">${icon('medicines',17)}Assistant</button>
+    <button type="button" data-tool="report" aria-label="Weekly report" title="Weekly report">${icon('report',18)}<span>Weekly report</span></button>
+    <button type="button" data-tool="assistant" aria-label="Assistant" title="Assistant">${icon('assistant',18)}<span>Assistant</span></button>
     <button type="button" data-tool="share" aria-label="Share demo" title="Share demo">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 13v7h16v-7"/></svg>
-      <span>Share</span></button>`;
-  $('#main').before(tools);
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 13v7h16v-7"/></svg>
+      <span>Share demo</span></button>`;
+
+  function analytics(){
+    const output=$('#analysis-result');
+    if(!output)return;
+    let example=false;
+    output.textContent=modelText(false);
+    $('#analysis-tools').innerHTML='<button class="btn outline" id="run-example">Try 56 fictional logs</button><button class="btn primary" id="export-week">Weekly report</button>';
+    $('#run-example').onclick=e=>{
+      example=!example;
+      output.textContent=modelText(example);
+      e.currentTarget.textContent=example?'Back to this schedule':'Try 56 fictional logs';
+    };
+    $('#export-week').onclick=report;
+  }
+  document.addEventListener('smartmeds:analytics',analytics);
+  analytics();
 
   function weekly() {
     const now = Date.now();
@@ -32,9 +44,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function draw(canvas, week) {
     const ctx=canvas.getContext('2d');
-    ctx.fillStyle='#f3f6ff';
+    ctx.fillStyle='#f2f8f9';
     ctx.fillRect(0,0,840,444);
-    ctx.fillStyle='#243b65';
+    ctx.fillStyle='#1e3940';
     ctx.font='bold 26px Arial';
     ctx.fillText('SmartMeds   /   '+week.days[0].date+' to '+week.days[6].date,32,46);
     ctx.font='bold 36px Arial';
@@ -48,19 +60,19 @@ document.addEventListener('DOMContentLoaded', () => {
       let y=330;
       [taken,skipped,total-taken-skipped].forEach((n,j)=>{
         const height=n*132/max;
-        ctx.fillStyle=['#315ff4','#db6a43','#aab6ca'][j];
+        ctx.fillStyle=['#00788a','#db6a43','#aab6ca'][j];
         ctx.fillRect(x-25,y-height,50,height);
         y-=height;
       });
-      ctx.fillStyle='#243b65';
+      ctx.fillStyle='#1e3940';
       ctx.fillText(total?taken+'/'+total:'–',x,y-10);
       ctx.fillText(dateFrom(date).toLocaleDateString('en-US',{weekday:'short'}),x,362);
     });
     ctx.textAlign='left';
     ['Taken','Skipped','Unlogged'].forEach((label,i)=>{
-      ctx.fillStyle=['#315ff4','#db6a43','#aab6ca'][i];
+      ctx.fillStyle=['#00788a','#db6a43','#aab6ca'][i];
       ctx.fillRect(114+i*224,399,19,19);
-      ctx.fillStyle='#243b65';
+      ctx.fillStyle='#1e3940';
       ctx.fillText(label,146+i*224,417);
     });
   }

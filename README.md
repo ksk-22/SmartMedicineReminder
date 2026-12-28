@@ -1,4 +1,4 @@
-<img align="right" src="docs/bottle.svg" width="150" alt="">
+<img align="right" src="docs/mark.svg" width="58" alt="">
 
 # Smart Medicine Reminder
 
@@ -8,9 +8,15 @@
 
 The public demo works without an account. It starts with a fictional profile and four sample medicines. Firebase is configured for account sync. Scheduled email is disabled on the public demo.
 
+## Dashboard
+
+Use the navigation toggle next to the logo to collapse the sidebar or open it on a phone. Select **Doses taken**, **Pending doses** or **Skipped doses** to filter today’s schedule. Select the same filter again to see all doses. On small screens the next pending dose comes first.
+
+Each scheduled medicine has a time, dosage, status and available actions. Select **Mark taken** to log a dose, use the alarm icon to snooze, or open the three-dot menu for other actions. Use **View details** to review or undo a log. **Analytics** shows weekly adherence and the experimental skip estimate.
+
 ## Share the demo
 
-Open [SmartMeds](https://ksk-22.github.io/SmartMedicineReminder/) and choose **Share** to copy the public URL. It contains no account credentials, logs or schedule information. No installation or sign-in is required.
+Open [SmartMeds](https://ksk-22.github.io/SmartMedicineReminder/) and choose **Share demo** in the sidebar to copy the public URL. It contains no account credentials, logs or schedule information. No installation or sign-in is required.
 
 - **Weekly report** draws a downloadable PNG using the previous six days and today. Open **Try 56 fictional logs** for a separate example that leaves your schedule unchanged.
 - **Skip estimate** fits a small logistic regression in the browser. It uses scheduled time and weekend status from the previous 56 completed days, with at least 20 logs and three of each outcome. The estimate concerns a skipped entry, not whether medication was taken.

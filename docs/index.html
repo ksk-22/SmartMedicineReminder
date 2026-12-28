@@ -14,14 +14,24 @@
 <script defer src="features.js"></script>
 <script defer src="app.js"></script>
 </head>
-<body>
-<header><div class="wrap topbar">
-<a href="#dashboard" class="brand" aria-label="SmartMeds dashboard"><img src="mark.svg" alt="" width="39" height="39">Smart<span>Meds</span></a>
-<nav aria-label="Main"></nav>
+<body class="workspace">
+<header>
+<a href="#dashboard" class="brand" aria-label="SmartMeds dashboard"><img src="mark.svg" alt="" width="28" height="28">SmartMeds</a>
+<button class="icon" id="toggle" aria-expanded="true" aria-controls="sidebar" aria-label="Toggle navigation" title="Toggle navigation">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+<span id="section-name"></span>
 <div class="account"><button id="signin" class="textbtn" data-act="login" hidden>Sign in</button><button class="icon" id="theme" aria-label="Toggle dark mode" data-act="theme"></button><button class="icon" id="alerts" aria-label="Reminders" data-act="alerts"></button><span class="divider"></span><button class="profile" aria-label="Profile and settings" data-act="profile"><span class="avatar">AR</span></button></div>
-</div></header>
+</header>
+<button id="backdrop" aria-label="Close navigation" tabindex="-1"></button>
+<aside id="sidebar">
+<nav aria-label="Main"></nav>
+<div id="utilities"></div>
+<div class="sidebar-bottom"></div>
+</aside>
+<div class="content">
 <main class="wrap" id="main"></main>
 <footer class="wrap"><div><span id="mode">Demo mode</span> <span>·</span> <span id="storage">Saved in this browser</span></div><a href="https://github.com/ksk-22/SmartMedicineReminder" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://github.com/ksk-22/SmartMedicineReminder/blob/main/PYTHON.md" target="_blank" rel="noopener noreferrer">Python setup</a></footer>
+</div>
 <div id="menu" hidden></div>
 <dialog aria-labelledby="heading"></dialog>
 <div id="toast" role="status"></div>

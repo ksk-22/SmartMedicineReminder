@@ -83,7 +83,7 @@ const ui = (() => {
     </div>`;
   }
   function progressHeader() {
-    return `<div class="progressheader"><h2>${weekly?'Adherence':'Progress'}</h2><div class="segment" role="group" aria-label="Progress period">
+    return `<div class="progressheader"><h2>${weekly?'Adherence':'Daily progress'}</h2><div class="segment" role="group" aria-label="Progress period">
       <button data-act="period" data-key="day" aria-pressed="${!weekly}">Today</button>
       <button data-act="period" data-key="week" aria-pressed="${weekly}">Week</button></div></div>`;
   }
