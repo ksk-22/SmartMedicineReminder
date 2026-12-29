@@ -1,6 +1,6 @@
 // GitHub Pages only. Never cache authenticated pages, API requests, photos or exports.
 const prefix='smartmeds-shell-'+self.registration.scope+'-';
-const cacheName=prefix+'v2';
+const cacheName=prefix+'v3';
 const shell=['./','index.html','manifest.webmanifest','mark.svg','icon-192.png','icon-512.png',
   'DMSans_400Regular.ttf','DMSans_700Bold.ttf','style.css','insights.css','mobile.css',
   'app.js','account.js','features.js','insights.js','weekly.js','assistant.js','family.js','mobile.js'];

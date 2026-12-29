@@ -144,29 +144,17 @@ function overview(rows) {
     <strong>${n}</strong><span>${title}</span></button>`).join('')}</section>`;
 }
 
-// The dial is a second representation of the scheduled reminder time.
+// Decorative dot-matrix capsule. The readable time is also in the reminder label.
 function dial(time) {
-  const [h,m]=time.split(':').map(Number);
-  const ticks=Array.from({length:12},(_,i)=>`<path d="M100 31v${i%3?5:9}" transform="rotate(${i*30} 100 100)"/>`).join('');
-  return `<svg class="dial" viewBox="0 0 200 200" aria-hidden="true" fill="none">
-    <defs>
-      <linearGradient id="ceramic" x1=".1" y1=".1" x2=".8" y2="1">
-        <stop stop-color="#f7fffe"/><stop offset=".48" stop-color="#e4f8f7"/><stop offset="1" stop-color="#a1dad4"/>
-      </linearGradient>
-      <linearGradient id="edge" x1="0" y1="0" x2=".9" y2=".85">
-        <stop stop-color="#9ce2d4"/><stop offset=".4" stop-color="#35b4a7"/><stop offset="1" stop-color="#00696e"/>
-      </linearGradient>
-      <linearGradient id="face" x1=".25" y1="0" x2=".6" y2=".9">
-        <stop stop-color="#dff5f2"/><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#f7fcfb"/>
-      </linearGradient>
-    </defs>
-    <circle cx="100" cy="106" r="92" fill="url(#edge)"/>
-    <circle cx="100" cy="100" r="92" fill="url(#ceramic)" stroke="#f5fffc" stroke-width="2"/>
-    <circle cx="100" cy="100" r="78" fill="url(#face)" stroke="#aadad3" stroke-width="2"/>
-    <g stroke="#578b8a" stroke-linecap="round" stroke-width="4">${ticks}</g>
-    <path d="M100 100V64" stroke="#12494d" stroke-width="10" stroke-linecap="round" transform="rotate(${h%12*30+m/2} 100 100)"/>
-    <path d="M100 100V47" stroke="#009688" stroke-width="7" stroke-linecap="round" transform="rotate(${m*6} 100 100)"/>
-    <circle cx="100" cy="100" r="8" fill="#ff9968" stroke="white" stroke-width="3"/>
+  const [clock,period]=timeText(time).split(' ');
+  const dots=['.....###.','....#####','...######','...#####.','.##.###..','####.#...','######...','#####....','.###.....'];
+  return `<svg class="dial" viewBox="0 0 200 200" aria-hidden="true">
+    <g transform="translate(68 32)">
+      ${dots.map((line,y)=>[...line].map((dot,x)=>
+        `<circle cx="${8*x}" cy="${8*y}" r="${dot==='#'?3.25:1.7}" fill="${dot==='#'?'#171619':'#ded5d7'}"/>`).join('')).join('')}
+    </g>
+    <text x="100" y="137" text-anchor="middle" fill="#151417" font-size="42" letter-spacing="-2">${clock}</text>
+    <text x="100" y="160" text-anchor="middle" fill="#51484e" font-size="15" font-weight="700" letter-spacing="2">${period}</text>
   </svg>`;
 }
 function spotlight(rows){
@@ -184,7 +172,7 @@ function spotlight(rows){
   const m=r.med;
   return `<section class="spotlight priority" aria-label="Next reminder">
     <div class="spot-copy">
-      <div class="next-label">${icon('bell',16)}${r.due<=Date.now()?'Due now':'Next dose'}<span>·</span>${timeText(r.time)}${data.snoozes[r.k]?' · Snoozed':''}</div>
+      <div class="next-label">${icon('bell',16)}${r.due<=Date.now()?'Due now':'Next dose'}<span class="spoken-time"> ${timeText(r.time)}</span>${data.snoozes[r.k]?' · Snoozed':''}</div>
       <h2>${esc(m.name)}</h2>
       <p>${esc(m.dose)}${m.notes?' · '+esc(m.notes):''}</p>
       <div class="spot-actions">${action('take','Mark taken','check','btn primary',r.k)}
