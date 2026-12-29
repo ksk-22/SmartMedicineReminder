@@ -97,3 +97,27 @@ The integration test requires fresh local emulators, checks access rules and sta
 - **Schedule unavailable** — Check email verification, project ID, the default Firestore database and the deployed access rules.
 - **No email toggle** — Confirm the scheduler was deployed and the configuration was regenerated with `--email` and pushed. Only verified signed-in accounts see this control.
 - **No delivery** — Check the saved time zone, opt-in, delivery limit, sender verification, spam folder and function logs. Avoid pasting keys into issues or chat.
+
+## Free background push for the Pages app
+
+This is an optional, private Google Apps Script installation for a small demo. It runs separately from the paid email function. Leave Firebase on Spark. Use only fictional schedules. Never publish the timer as a web app or share its editor. The authorizing account needs access to Cloud Firestore and permission to send Firebase Cloud Messaging (FCM) messages. Its OAuth scopes are powerful. Review the two timer files before approving.
+
+1. Compare live Firestore rules to [firestore.rules](firestore.rules). Merge only the new pushConfig/current and pushDevices/{uid} blocks into the existing database match. Keep any unrelated live rules. Deploy using the Firebase console. App clients cannot write timer configuration or read other people's registrations.
+2. In Firebase Project settings → Cloud Messaging, check that the Cloud Messaging HTTP v1 and FCM Registration APIs are enabled. Use the **public** Web Push certificate key. Generate a pair only if there is none. Do not export a private key.
+3. Create a private standalone [Apps Script](https://script.google.com/home) project as the project owner. In Project Settings, display the manifest file. Copy [Code.gs](timer/Code.gs) and [appsscript.json](timer/appsscript.json) into their respective files. Verify PROJECT matches the Firebase project. Add script property VAPID_PUBLIC_KEY with the public key. If Google reports an API is disabled for the script's consumer project, use a standard Cloud project with Firestore and FCM APIs enabled. Do not enable billing.
+4. Run install once and approve the requested permissions. Check Executions for a successful poll. There should be one minute trigger. A recent heartbeat enables the registration button. Run stop to disable the timer. Existing registrations remain until deleted. Use the device disconnect action before stopping.
+5. Sign into a verified account on your own phone. On iPhone use a Home Screen installation on iOS 16.4 or later. Open the bell and choose **Enable background alerts**. Allow notifications. This replaces any previous registration for the account. Closing the app leaves it connected. Disconnect it in the bell menu before handing off a phone.
+
+The app stores a private token, a registration identifier, time zone and up to 28 days of upcoming timestamps. Schedule saves rebuild the queue, including skips and snoozes. Opening a signed-in session in the last week renews the window in the same time zone. Reconnect after travel, a permission reset or expiry. The script queries up to ten due devices per run. It sends only a generic prompt and removes expired or invalid registrations. A five-minute cutoff limits stale retries. Delivery can be delayed, missed or duplicated, particularly if a send succeeds and receipt storage fails. Quotas, connectivity, OS notification settings and timer delays apply. Family status updates still require an open app.
+
+### Verification
+
+Run the following from the repository root with Playwright, Chromium and WebKit installed.
+
+```sh
+node --test test/push.cjs test/reminders.test.js
+node test/phones.cjs
+firebase emulators:exec --project demo-smartmeds --only auth,firestore "node test/emulators.js"
+```
+
+For a real-device check, use a fictional one-time reminder a few minutes ahead. Close the app, lock the phone and check for a generic notification. Tap it to return to SmartMeds. Repeat with a skipped dose, a snooze and a disconnected device. Confirm the old time does not alert. Browser emulation cannot establish OS delivery.

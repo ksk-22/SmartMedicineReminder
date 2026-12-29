@@ -77,5 +77,49 @@ const deviceApp=(()=>{
     const update=()=>{offline.hidden=navigator.onLine;};
     update();window.addEventListener('online',update);window.addEventListener('offline',update);
   });
-  return {notify};
+  // Local, finite snapshot. Only event times leave SmartMeds when the file is imported.
+  function calendar(){
+    const now=Date.now(), start=iso(new Date(now)), end=shift(start,6);
+    const pending=new Set();
+    for(let i=0;i<7;i++){
+      for(const row of schedule(shift(start,i))){
+        if(row.due>now && !data.logs[row.k])pending.add(row.due);
+      }
+    }
+    const times=[...pending].sort((a,b)=>a-b);
+    const stamp=t=>new Date(t).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+    const makeFile=slots=>{
+      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SmartMeds//Calendar 1.0//EN','CALSCALE:GREGORIAN'];
+      for(const t of slots)lines.push('BEGIN:VEVENT','UID:check-'+stamp(t)+'@ksk-22.github.io',
+        'DTSTAMP:'+stamp(Date.now()),'DTSTART:'+stamp(t),'DURATION:PT5M','SUMMARY:Check SmartMeds',
+        'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0S',
+        'DESCRIPTION:Check SmartMeds','END:VALARM','END:VEVENT');
+      lines.push('END:VCALENDAR','');
+      return new File([lines.join('\r\n')],'SmartMeds-'+start+'.ics',{type:'text/calendar;charset=utf-8'});
+    };
+    modal('Calendar alerts',`
+      <p>Get alerts from your calendar when SmartMeds is closed.</p>
+      <div class="scan-card"><h3>${times.length} upcoming ${times.length===1?'alert':'alerts'}</h3>
+      <p>${longDate(start)} through ${longDate(end)}</p>
+      <small>Times use this device’s time zone. Simultaneous reminders share one alert. No medicine names or doses are included.</small></div>
+      ${times.length?`<p>Import the file into a separate calendar and check that alerts are enabled at the event time. Some calendars ignore imported alarms.</p>
+      <p class="hint">This is a one-time copy. Changes, snoozes and logged doses won’t update it. Remove old events before importing again.</p>
+      <button type="button" class="btn primary" id="calendar-download">${icon('calendar')} Save calendar file (.ics)</button>
+      <p class="hint" role="status" id="calendar-status"></p>
+      <details><summary>How to import</summary><p>On iPhone, open the file with Calendar or tap the .ics attachment in Mail. For Google Calendar, use Settings → Import &amp; export on a computer, then sync that calendar to your phone.</p></details>`:
+      '<p>No future reminders in this period. Add a reminder first.</p>'}
+      ${action('alerts','Back to notifications','','btn outline')}`);
+    if(!times.length)return;
+    $('#calendar-download').onclick=()=>{
+      const remaining=times.filter(t=>t>Date.now());
+      if(!remaining.length)return calendar();
+      const url=URL.createObjectURL(makeFile(remaining));
+      const link=document.createElement('a');
+      link.download='SmartMeds-'+start+'.ics';link.href=url;
+      document.body.append(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      $('#calendar-status').textContent='Open the file in your calendar to complete setup. Check the first alert before closing SmartMeds.';
+    };
+  }
+  return {notify,calendar};
 })();

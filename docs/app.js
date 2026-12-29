@@ -435,9 +435,12 @@ function alerts(){
   const rows=schedule(today());
   const enabled=permitted()&&data.notifications;
   modal('Notifications',`<div class="feedbody">${ui.center(rows)}</div>
+  ${action("calendar-alerts","Calendar alerts · 7 days","calendar","btn outline")}
+  ${typeof backgroundPush!=='undefined'?'<div class="scan-card" id="background-push" aria-live="polite">Checking background alerts…</div>':''}
   ${account.emailPanel()}
-  <p class="hint">Browser alerts are ${enabled?'on':'off'}. Keep this page open for in-app and browser alerts.</p>
-  <div class="choices">${action('notify',enabled?'Turn off notifications':'Enable notifications','bell','btn primary')}${action('test','Test reminder','','btn outline')}</div>`);
+  <p class="hint">Browser alerts are ${enabled?'on':'off'}. These alerts need an open page.</p>
+  <div class="choices">${action('notify',enabled?'Turn off open-page alerts':'Enable open-page alerts','bell','btn primary')}${action('test','Test reminder','','btn outline')}</div>`);
+  if(typeof backgroundPush!=='undefined')backgroundPush.panel();
 }
 async function desktopAlert(test=false){
   if(data.notifications&&permitted()){
@@ -561,6 +564,7 @@ document.addEventListener('click',e=>{
         ui.saveAvatar('Initials');data=samples();day=today();filter='All doses';location.hash='dashboard';finish('Sample data restored');
       });break;
     case 'alerts':alerts();break;
+    case 'calendar-alerts':deviceApp.calendar();break;
     case 'notify':toggleNotifications();break;
     case 'test':dialog.close();desktopAlert(true);toast('Test reminder · Your in-app alerts are working.');break;
     case 'dismiss':data.sent[k]=-1;save();renderNotices();break;

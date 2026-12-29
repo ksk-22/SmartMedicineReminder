@@ -8,6 +8,8 @@
 
 The public demo works without an account. It starts with a fictional profile and four sample medicines. Firebase is configured for account sync. Scheduled email is disabled on the public demo.
 
+**Closed-app options.** Open the bell → **Calendar alerts · 7 days** to download an .ics file. Import it into a separate calendar, check that alerts are enabled and refresh the copy weekly. It contains times and generic event titles. It will not follow later schedule edits. For verified accounts, [optional background push](SETUP.md#free-background-push-for-the-pages-app) requires a running private timer and a registered device. Neither option guarantees delivery.
+
 ## Install on a phone or PC
 
 Open the [live demo](https://ksk-22.github.io/SmartMedicineReminder/) and choose **Install app** in the side menu. On Android, use Chrome’s **Add to Home screen**. In Safari on iPhone, use **Share → Add to Home Screen**. On a PC, use the install option in Chrome or Edge. This is an installable web app. After a complete visit, guest mode can open offline. Accounts, family sync and the initial scanner download need a connection.

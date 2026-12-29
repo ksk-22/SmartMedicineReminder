@@ -6,17 +6,41 @@ import {
   sendPasswordResetEmail, browserSessionPersistence, setPersistence
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {
-  getFirestore, doc, onSnapshot, runTransaction, collection, query, where, addDoc, deleteDoc, updateDoc
+  getFirestore, getDocFromServer, doc, onSnapshot, runTransaction, collection, query, where, addDoc, deleteDoc, updateDoc
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
 export async function connect(config, changed) {
-  const app = initializeApp(config);
+  const app = initializeApp({messagingSenderId:config.appId.split(':')[1],...config});
   const auth = getAuth(app);
   await setPersistence(auth, browserSessionPersistence);
   const db = getFirestore(app);
   const record = uid => doc(db, 'schedules', uid);
+  const device=uid=>doc(db,'pushDevices',uid);
+  let pushRules=false;
   onAuthStateChanged(auth, changed);
   return {
+    app,
+    async pushStatus(uid){
+      const snapshot=await getDocFromServer(device(uid));
+      pushRules=true;
+      return snapshot.data();
+    },
+    pushConfig:async ()=>(await getDocFromServer(doc(db,'pushConfig','current'))).data(),
+    enroll:(uid,registration)=>runTransaction(db,async tx=>{
+      const schedule=(await tx.get(record(uid))).data();
+      tx.set(device(uid),{...registration,...reminderQueue(schedule||{meds:[]})});
+    }),
+    renew:(uid,binding)=>runTransaction(db,async tx=>{
+      const ref=device(uid);
+      const entry=(await tx.get(ref)).data();
+      const schedule=(await tx.get(record(uid))).data();
+      if(entry?.binding===binding && schedule)tx.update(ref,reminderQueue(schedule));
+    }),
+    disconnect:(uid,binding)=>runTransaction(db,async tx=>{
+      const ref=device(uid),entry=(await tx.get(ref)).data();
+      if(!entry || (binding && entry.binding!==binding))return null;
+      tx.delete(ref);return entry.binding;
+    }),
     family: user=>familyService(db,user),
     register: (email, password) => createUserWithEmailAndPassword(auth, email, password),
     login: (email, password) => signInWithEmailAndPassword(auth, email, password),
@@ -44,6 +68,10 @@ export async function connect(config, changed) {
         const snapshot = await tx.get(ref);
         if ((snapshot.data()?.revision ?? 0) !== previous) {
           throw new Error('conflict');
+        }
+        if(pushRules){
+          const entry=(await tx.get(device(uid))).data();
+          if(entry)tx.update(device(uid),reminderQueue(next,Date.now(),entry.zone));
         }
         tx.set(ref, {...next, revision:previous + 1});
       });

@@ -45,6 +45,21 @@ async function run() {
   assert.equal(await call(theirs,path,fields),403);
   assert.equal(await call(mine,path,fields),403);
   assert.equal(await call(mine,'deliveryReceipts/'+owner.uid,fields),403);
+  const device='pushDevices/'+owner.uid;
+  const optIn={token:{stringValue:'x'.repeat(120)},times:{arrayValue:{values:[]}},
+    zone:{stringValue:'Asia/Kolkata'},next:{integerValue:'42'},until:{integerValue:'43'},
+    binding:{stringValue:'x'.repeat(36)}};
+  assert.equal(await call(mine,device,optIn),200);
+  assert.equal(await call(mine,device),200);
+  assert.equal(await call(theirs,device),403);
+  assert.equal(await call(theirs,device,optIn),403);
+  assert.equal(await call(unverified,'pushDevices/'+pending.uid,optIn),403);
+  assert.equal(await call(mine,device,{...optIn,extra:{stringValue:'x'}}),403);
+  assert.equal(await call(mine,'pushConfig/current',optIn),403);
+  const remove=async id=>(await fetch(root+device,{method:'DELETE',headers:{Authorization:'Bearer '+id}})).status;
+  assert.equal(await remove(theirs),403);
+  assert.equal(await remove(mine),200);
+  console.log('Passed push enrollment, verified ownership, revocation and timer isolation.');
   const link='familyLinks/example';
   const invite={owner:{stringValue:owner.uid},sender:{stringValue:owner.email},
     target:{stringValue:other.email},member:{stringValue:''},recipient:{stringValue:''},

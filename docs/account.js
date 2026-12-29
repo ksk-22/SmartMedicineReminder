@@ -77,6 +77,7 @@ const account = (() => {
   }
 
   function session(next) {
+    backgroundPush.reset();
     family.bind(null);
     const token = ++generation;
     stop?.();
@@ -125,7 +126,7 @@ const account = (() => {
         try {preferences.notifications=localStorage.getItem('smartmeds-alerts-'+user.uid)==='true';} catch {}
       }
       show(record, preferences);
-      if(initial) family.bind(service.family(user));
+      if(initial){family.bind(service.family(user));backgroundPush.bind(service,user.uid);}
       else document.dispatchEvent(new Event('smartmeds:saved'));
       if (!initial) toast('Schedule updated from another device.');
     },failed);
@@ -178,7 +179,7 @@ const account = (() => {
         case 'login':return !user?accountForm():user.emailVerified?cloudProblem():verification();
         case 'register':return accountForm('register');
         case 'recover':return accountForm('reset');
-        case 'logout':return await service.logout();
+        case 'logout':await backgroundPush.disconnect();return await service.logout();
         case 'retry':return session(user);
         case 'verify':
           await service.verify();

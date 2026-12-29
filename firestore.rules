@@ -22,6 +22,26 @@ service cloud.firestore {
       allow update: if owner() && valid()
         && request.resource.data.revision == resource.data.revision + 1;
     }
+    // The private timer publishes its public Web Push key and last successful poll.
+    match /pushConfig/current {
+      allow get: if request.auth != null && request.auth.token.email_verified == true;
+    }
+    match /pushDevices/{uid} {
+      function verifiedOwner() {
+        return request.auth != null && request.auth.uid == uid
+          && request.auth.token.email_verified == true;
+      }
+      allow get, delete: if verifiedOwner();
+      allow create, update: if verifiedOwner()
+        && request.resource.data.keys().hasOnly(['token','times','next','until','zone','binding'])
+        && request.resource.data.token is string && request.resource.data.token.size() >= 40
+        && request.resource.data.token.size() <= 4096
+        && request.resource.data.binding is string && request.resource.data.binding.size() == 36
+        && request.resource.data.zone is string && request.resource.data.zone.size() <= 64
+        && request.resource.data.times is list && request.resource.data.times.size() <= 2800
+        && request.resource.data.until is int && request.resource.data.next is int
+        && request.resource.data.next > 0;
+    }
     match /familyLinks/{link} {
       function verified() {
         return request.auth != null && request.auth.token.email_verified == true;
