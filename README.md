@@ -73,7 +73,7 @@ Add a fictional medicine with a one-time reminder a minute ahead. Leave the page
 | [Scheduled function](functions/index.js) | Checks opted-in schedules every minute in the saved time zone and sends generic email through Resend. |
 | [Reminder logic](functions/reminders.js) | Handles snoozes, logged doses, time-zone boundaries, retries and duplicate suppression. |
 
-Guest entries are never copied to a cloud account. Signing out restores the guest schedule on that device. The original [React starter](frontend/) is separate from the deployed app.
+Guest entries are never copied to a cloud account. Signing out restores the guest schedule on that device.
 
 ## Run the static demo locally
 
